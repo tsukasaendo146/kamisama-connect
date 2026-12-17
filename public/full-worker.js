@@ -33,7 +33,11 @@ async function start(url,file){
  db.run(meta.rebuild);
  const counts=['shrine','next_discovery','next_relation','next_unconnected_reason'].map(t=>db.exec('SELECT count(*) FROM '+t)[0].values[0][0]);
  if(counts[0]!==meta.counts.shrines||counts[1]!==meta.counts.groups||counts[2]!==meta.counts.relations||counts[3]!==meta.counts.unconnected)throw Error('全国データの件数が一致しません');
- send('ready',{html:meta.html,counts});
+ const gr=await fetch(new URL('genealogy.js',self.location.href),{cache:'no-cache'});
+ if(!gr.ok)throw Error('系譜プログラムの読み込みに失敗しました');
+ const code=await gr.text();
+ const html=meta.html.replace('</body>','<script>'+code.replace(/<\/script/gi,'<\\/script')+'</script></body>');
+ send('ready',{html,counts});
 }
 onmessage=async e=>{
  const p=e.data;
