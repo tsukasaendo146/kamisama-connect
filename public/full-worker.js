@@ -61,7 +61,7 @@ function repairDeityNames(db,queries){
 function repairLocalities(db){
  const bad=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
  // Shrine names: explicit IDs, reading-constrained normalization, or recorded kana when the kanji is uncertain.
- const exact={"177":"稗田神社","405":"波布比咩命神社","454":"笠䅣稲荷神社","837":"みか神社","996":"蘇我比咩神社","2624":"龗神社","3485":"籰繰神社","3521":"伊古奈比咩命神社","4318":"白山比咩神社","4327":"社城八幡神社","4633":"薭田野神社","4732":"阿知江磯部神社","4963":"蹉跎神社","6002":"大日孁貴神社","7245":"榺神社","8518":"槵觸神社","20793":"大瀧龗神社","22365":"姫子島神社","26506":"高龗神社","27708":"高龗神社","30089":"峴神社","37184":"篳篥神社","37564":"椒神社","40061":"鸕鷀神社","45898":"帆山神社","47208":"金毘羅神社","47211":"金毘羅神社","52603":"二子神社","53034":"頤氣神社","53718":"頤氣神社","57000":"波布比咩命神社","57128":"多胡神社","58002":"薩埵神社","68029":"霻霳神社","68032":"儛草神社","71200":"草野神社","76492":"高龗神社","78586":"蛟蝄神社","78630":"蛟蝄神社","78776":"高津比咩神社","66113":"五所神社"};
+ const exact={"177":"稗田神社","405":"波布比咩命神社","454":"笠䅣稲荷神社","837":"みか神社","996":"蘇我比咩神社","2624":"龗神社","3485":"籰繰神社","3521":"伊古奈比咩命神社","4318":"白山比咩神社","4327":"社城八幡神社","4633":"薭田野神社","4732":"阿知江磯部神社","4963":"蹉跎神社","6002":"大日孁貴神社","7245":"榺神社","8518":"槵觸神社","20793":"大瀧龗神社","22365":"姫子島神社","26506":"高龗神社","27708":"高龗神社","30089":"峴神社","37184":"篳篥神社","37564":"椒神社","40061":"鸕鷀神社","45898":"帆山神社","47208":"金毘羅神社","47211":"金毘羅神社","52603":"二子神社","53034":"頤氣神社","53718":"頤氣神社","57000":"波布比咩命神社","57128":"多胡神社","58002":"薩埵神社","68029":"霻霳神社","68032":"儛草神社","71200":"草野神社","76492":"高龗神社","78586":"蛟蝄神社","78630":"蛟蝄神社","78776":"高津比咩神社","66113":"五所神社","21697":"はいたか神社・八王子神社"};
  // Only preserve exact entries where a spelling is independently supported or an unambiguous conventional restoration.
  for(const id of ['4327','4732','22365','37184','37564','45898','57128','58002','53034','53718','57000','78586','78630','78776','47208','47211'])delete exact[id];
  const addressRules=[
@@ -98,6 +98,7 @@ function repairLocalities(db){
   if(!newName||bad.test(newName))continue;
   sn.run([id,name,newName,method]);
   db.run('UPDATE shrine SET name=? WHERE id=?',[newName,id]);
+  if(id==='66113')db.run('UPDATE shrine SET reading=? WHERE id=?',['ごしょじんじゃ',id]);
   db.run('UPDATE next_search_shrine SET body=replace(body,?,?)||? WHERE shrine_id=?',[name,newName,newName.normalize('NFKC'),id]);
   db.run("UPDATE next_external SET query=replace(query,?,?),query_detail=replace(query_detail,?,?),map_query=replace(map_query,?,?) WHERE kind='shrine' AND id=?",[name,newName,name,newName,name,newName,id]);
   if(method==='kana')kanaCount++;else if(method==='standard')standardCount++;else exactCount++;
