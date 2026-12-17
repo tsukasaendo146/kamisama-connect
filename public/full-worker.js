@@ -61,7 +61,7 @@ function repairDeityNames(db,queries){
  // Keep unresolved source groups and shrine links for future collation; do not treat them as named gods in lists.
  db.run('ALTER TABLE next_discovery RENAME TO kc_discovery_source; CREATE TEMP VIEW next_discovery AS SELECT d.rowid rowid,d.group_id,d.name,d.reading,d.n,d.type,d.needs_review FROM kc_discovery_source d WHERE NOT EXISTS(SELECT 1 FROM kc_broken_name b WHERE b.group_id=d.group_id);');
  // Search aliases remain searchable; only the display of unreadable source labels is suppressed.
- const filter="name NOT LIKE '%?%' AND name NOT LIKE '%？%' AND name NOT LIKE '%�%' AND NOT EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=name COLLATE BINARY)";
+ const unusedFilter="name NOT LIKE '%?%' AND name NOT LIKE '%？%' AND name NOT LIKE '%�%' AND NOT EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=name COLLATE BINARY)";
  // Unqualified name in correlated subquery would shadow outer column: qualify per query.
  const clean=(col)=>"NOT EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source broken ON broken.group_id=b.group_id WHERE broken.name="+col+") AND instr("+col+",'?')=0 AND instr("+col+",'？')=0 AND instr("+col+",'�')=0";
  for(const [key,table] of [['v050Names','next_names'],['nextDisplayReadings','next_display_reading'],['identityReadingSources','next_reading_source']]){
@@ -132,6 +132,7 @@ async function start(url,file){
  const conciseGenealogyPatches=[["『古事記』等が伝える神話上の系譜。歴史的・生物学的血縁の実証を意味しません。","『古事記』などに伝わる神々の系譜。"],["親神・子神として記される神さまを探す。禊や誓約による生成は個別ページで区別する。","親神・子神をたどる。"],["収録：",""],["件。未収録の関係もあります。","件"],["皇統譜に基づく公的系図の記載を整理したものです。古代の系譜には史料上の不確実性があります。男系は父をたどる系統を指し、女性天皇も含みます。重祚は代数別に表示します（35・37代、46・48代）。","皇統譜に基づく父系の系譜。古代の系譜には伝承を含みます。"],["宮内庁系図に掲載された父系関係を表示。古代の記載は伝承を含み、すべての血縁が史学的に実証されているわけではありません。","宮内庁の系図に基づきます。古代の系譜には伝承を含みます。"],["子（収録範囲）","子"],["関係未収録","関係する神さまの情報がありません。"]];
  let conciseCode=code;for(const [before,after] of conciseGenealogyPatches)conciseCode=conciseCode.replaceAll(before,after);
  cleanHtml=cleanHtml.replace("gs=await Q('v4ShrineGods',st.id),coord=", "gs=await Q('v4ShrineGods',st.id),missingGods=await one('kcUnidentifiedGods',st.id),coord=");
+ cleanHtml=cleanHtml.replace("<h2>祀られている神様</h2>${gs.map","<h2>祀られている神様</h2>${missingGods?.n?'<p class=\"sub\">祭神名未詳</p>':''}${gs.map");
  const html=cleanHtml.replace('</body>','<script>'+(conciseCode+'\n'+bookCode).replace(/<\/script/gi,'<\\/script')+'</script></body>');
  send('ready',{html,counts});
 }
