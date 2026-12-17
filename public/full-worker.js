@@ -2,11 +2,17 @@
 let db,queries;
 const send=(type,rest={})=>postMessage({type,...rest});
 const cdn='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/';
-async function start(url){
+async function start(url,file){
  send('progress',{message:'全国の神社データを読み込んでいます'});
+ let buf;
+ if(file instanceof Blob){buf=await file.arrayBuffer();}else{
  const r=await fetch(url,{cache:'no-cache'});
  if(!r.ok)throw Error('全国データがまだ配置されていません（HTTP '+r.status+'）');
- let buf=await r.arrayBuffer(), bytes=new Uint8Array(buf);
+ buf=await r.arrayBuffer();}
+ if(buf.byteLength!==21426033)throw Error('全国データの容量が一致しません。指定された第51工程のデータファイルを選んでください。');
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!=='d01399f842a3f3cf7ed8b250a7de8799f972ff7db333f27a91b76ab7c32cc352')throw Error('全国データの整合性検査に失敗しました。');
+ let bytes=new Uint8Array(buf);
  if(bytes[0]===31&&bytes[1]===139){
   if(!self.DecompressionStream)throw Error('最新のChromeまたはSafariで開いてください');
   buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -31,7 +37,7 @@ async function start(url){
 }
 onmessage=async e=>{
  const p=e.data;
- if(p.type==='start'){try{await start(p.url)}catch(error){send('fatal',{message:String(error.message||error)})}return}
+ if(p.type==='start'){try{await start(p.url,p.file)}catch(error){send('fatal',{message:String(error.message||error)})}return}
  if(p.type==='query'){
   let stmt;
   try{
