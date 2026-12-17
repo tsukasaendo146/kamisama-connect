@@ -28,21 +28,49 @@ const rel=(id)=>links.filter(x=>x[0]===id||x[1]===id).map(([a,b,r])=>({id:a===id
 const path=x=>{let a=[],seen=new Set();while(x&&!seen.has(eid(x))){a.unshift(x);seen.add(eid(x));x=em.get(String(x[2]));}return a};
 const same=x=>x[0]===35||x[0]===37?new Set(['35','37']):x[0]===46||x[0]===48?new Set(['46','48']):new Set([eid(x)]);
 const descend=x=>imper.filter(y=>same(x).has(String(y[2])));
+const categoryMenu=[["parents","親子"],["spouses","夫婦"],["siblings","兄弟姉妹"],["ancestors","祖神・子孫"],["imperialgods","皇祖神"],["emperors","歴代天皇"],["lineage","皇統の系譜"]];
+const categoryChip=(id,label)=>'<button class="chip" data-act="kcpage" data-page="genealogycategory" data-id="'+esc(id)+'">'+esc(label)+'</button>';
+const parentKinds=new Set(['親子','禊による生成','誓約・子とされた神']);
+const marriageKinds=new Set(['配偶','婚姻伝承']);
+const parentsOf=id=>links.filter(x=>x[1]===id&&parentKinds.has(x[2]));
+const siblingIds=id=>[...new Set(parentsOf(id).flatMap(e=>links.filter(x=>x[0]===e[0]&&x[1]!==id&&x[2]===e[2]).map(x=>x[1])))];
+const imperialGodIds=['KAMI00001','KAMI00042','KAMI00048','KAMI00056','KAMI00092','KAMI00062'];
+const ancestorsOf=id=>{let seen=new Set([id]), todo=[id],result=[];while(todo.length){let x=todo.pop();for(let e of parentsOf(x)){if(!seen.has(e[0])){seen.add(e[0]);result.push(e[0]);todo.push(e[0]);}}}return result;};
+const descendantsOf=id=>gods.map(x=>x[0]).filter(x=>ancestorsOf(x).includes(id));
+const categoryEntries=id=>gods.filter(([g])=>id==='parents'?links.some(x=>x[2]==='親子'&&(x[0]===g||x[1]===g)):id==='spouses'?links.some(x=>marriageKinds.has(x[2])&&(x[0]===g||x[1]===g)):id==='siblings'?siblingIds(g).length>0:id==='ancestors'?ancestorsOf(g).length>0||descendantsOf(g).length>0:id==='imperialgods'?imperialGodIds.includes(g):false);
+const categoryDetails={
+parents:'親神・子神として記される神さまを探す。禊や誓約による生成は個別ページで区別する。',
+spouses:'配偶神や婚姻伝承が収録されている神さまを探す。',
+siblings:'共通の親神または生成の由来を持つ神さまを探す。',
+ancestors:'神話上の祖神と子孫をたどる。',
+imperialgods:'記紀が伝える神話上の皇祖から神武天皇へたどる。'
+};
+customPages.add('genealogycategory');
+
 renderKC=async function(st){
 if(st.page==='find'){
-let tax=await tagsAll(), a=groupNames[st.axis===undefined?1:st.axis], menu=[1,0,2,3].map(i=>'<button class="kc-gen-axis '+(a===groupNames[i]?'kcselected':'secondary')+'" data-act="kcaxis" data-id="'+i+'">'+esc(i===0?'仕事・趣味・生活':i===3?'神さまの系譜':groupNames[i])+'</button>').join('');
-let body=a===groupNames[3]?'<p>神々のつながりや天皇の父系をたどる。</p>'+nav('genealogy','神々の系譜')+nav('imperial','天皇の系譜（男系）'):'<h3>'+esc(a===groupNames[0]?'仕事・趣味・生活':a)+'</h3><div class="tags">'+tax.filter(t=>t.axis===a).map(t=>b('tag',t.tag_id,t.label,'chip')).join('')+'</div>'+b('group',a,'この大分類の神さまを見る','secondary');
+let tax=await tagsAll(), a=groupNames[st.axis===undefined?1:st.axis], menu=[1,0,2,3].map(i=>'<button class="kc-gen-axis '+(a===groupNames[i]?'kcselected':'secondary')+'" data-act="kcaxis" data-id="'+i+'">'+esc(i===0?'仕事・趣味・生活':i===3?'神がみと皇統':groupNames[i])+'</button>').join('');
+let body=a===groupNames[3]?'<h3>神がみと皇統</h3><div class="tags">'+categoryMenu.map(([id,label])=>categoryChip(id,label)).join('')+'</div>'+nav('genealogy','神がみの系譜を一覧で見る'):'<h3>'+esc(a===groupNames[0]?'仕事・趣味・生活':a)+'</h3><div class="tags">'+tax.filter(t=>t.axis===a).map(t=>b('tag',t.tag_id,t.label,'chip')).join('')+'</div>'+b('group',a,'この大分類の神さまを見る','secondary');
 return backBtn()+heading('神さまを探す','search',KC.red)+form('word','神名・読み方・異名・関心から探す')+panel('<h2>あなたの関心から探す</h2><div class="kctwo">'+menu+'</div>'+body)+panel('<h2>地域から探す</h2>'+form('region','地名・住所を入力')+b('geo','','地図から神さまを探す'))+panel('<h2>神様との新しい出会い</h2>'+Object.keys(exploreThemes).map(t=>b('explore',t,exploreThemes[t],'secondary')).join(' '));
 }
-if(st.page==='genealogy')return backBtn()+wrap(heading('神々の系譜','book',KC.pink)+block('主要な系譜',godlink('KAMI00016')+godlink('KAMI00001')+godlink('KAMI00002')+godlink('KAMI00003')+godlink('KAMI00048')+nav('imperial','天皇の系譜（男系）'))+block('天照大御神から神武天皇へ（神話上の皇祖）',divineChain(['KAMI00001','KAMI00042','KAMI00048','KAMI00056','KAMI00092','KAMI00062']))+block('出雲の系譜',divineChain(['KAMI00002','KAMI00211','KAMI00201','KAMI00199','KAMI00156','KAMI00134','KAMI00003']))+block('神名からたどる',filterBox('神名で絞り込む')+gods.map(([id,n])=>row(n,godlink(id))).join(''))+tradition+godSource()+'<p class="sub">初期収録：'+gods.length+'神・関係'+links.length+'件。未収録の関係もあります。</p>');
+if(st.page==='genealogycategory'){
+const id=st.id,label=categoryMenu.find(x=>x[0]===id)?.[1];
+if(!label)return backBtn()+'<p>分類が見つかりません。</p>';
+if(id==='emperors')return backBtn()+wrap(heading(label,'book',KC.pink)+block('歴代天皇を探す',filterBox('天皇名・代数で絞り込む')+imper.filter(x=>typeof x[0]==='number').map(x=>row(el(x),emperor(x))).join(''))+block('北朝の天皇',imper.filter(x=>/^n[1-5]$/.test(String(x[0]))).map(emperor).join(''))+nav('imperial','皇統の系譜（男系）')+imperialSource()+'<p class="sub">即位順の一覧。重祚は代数別に表示しています。</p>');
+if(id==='lineage')return await renderKC({...st,page:'imperial'});
+const entries=categoryEntries(id);
+const cards=entries.map(([g,n])=>row(n,godlink(g))).join('');
+return backBtn()+wrap(heading(label,'book',KC.pink)+panel('<p>'+esc(categoryDetails[id])+'</p>')+(id==='imperialgods'?block('神話上の皇祖の系譜',divineChain(imperialGodIds))+nav('imperialperson','神武天皇から皇統をたどる','1'):'')+block('神名から探す（'+entries.length+'神）',filterBox('神名で絞り込む')+cards)+tradition+godSource());
+}
+if(st.page==='genealogy')return backBtn()+wrap(heading('神がみの系譜','book',KC.pink)+block('主要な系譜',godlink('KAMI00016')+godlink('KAMI00001')+godlink('KAMI00002')+godlink('KAMI00003')+godlink('KAMI00048')+nav('imperial','天皇の系譜（男系）'))+block('天照大御神から神武天皇へ（神話上の皇祖）',divineChain(['KAMI00001','KAMI00042','KAMI00048','KAMI00056','KAMI00092','KAMI00062']))+block('出雲の系譜',divineChain(['KAMI00002','KAMI00211','KAMI00201','KAMI00199','KAMI00156','KAMI00134','KAMI00003']))+block('神名からたどる',filterBox('神名で絞り込む')+gods.map(([id,n])=>row(n,godlink(id))).join(''))+tradition+godSource()+'<p class="sub">初期収録：'+gods.length+'神・関係'+links.length+'件。未収録の関係もあります。</p>');
 if(st.page==='genealogygod'){let id=st.id,n=gm.get(id);if(!n)return backBtn()+'<p>未収録</p>';let r=rel(id);let siblings=[];for(const edge of links.filter(x=>x[1]===id&&['親子','禊による生成','誓約・子とされた神'].includes(x[2]))){for(const x of links.filter(x=>x[0]===edge[0]&&x[1]!==id&&x[2]===edge[2]))if(!siblings.includes(x[1]))siblings.push(x[1]);}return backBtn()+wrap('<h1>'+esc(n)+'</h1>'+block('つながり',r.map(x=>'<small>'+esc(x.role)+'</small>'+godlink(x.id)).join('')||'<p>関係未収録</p>')+(siblings.length?block('同じ親・生成の由来を持つ神',siblings.map(godlink).join('')):'')+block('神社を探す',/^KAMI|^RAW/.test(id)?b('god',id,'神さまの解説・祀られている神社','secondary'):searchButton(n.replace('（神武天皇の母）','')))+(id==='KAMI00062'?nav('imperialperson','神武天皇から天皇の系譜へ','1'):'')+tradition+sourceFor(id)+godSource());}
-if(st.page==='imperial')return backBtn()+wrap(heading('天皇の系譜（男系）','book',KC.pink)+panel('<p>父方の系譜をたどる。即位順とは区別し、女性天皇・即位していない皇族も掲載。</p>'+emperor(em.get('126'))+emperor(em.get('1'))+nav('genealogygod','神話上の皇祖の系譜','KAMI00001'))+block('歴代天皇を探す',filterBox('天皇名・代数で絞り込む')+imper.map(x=>row(el(x),emperor(x))).join(''))+imperialSource()+'<p class="sub">皇統譜に基づく公的系図の記載を整理したものです。古代の系譜には史料上の不確実性があります。男系は父をたどる系統を指し、女性天皇も含みます。重祚は代数別に表示します（35・37代、46・48代）。</p>');
+if(st.page==='imperial')return backBtn()+wrap(heading('皇統の系譜','book',KC.pink)+panel('<p>父系（男系）の系譜をたどる。即位順とは区別し、女性天皇・即位していない皇族も掲載。</p>'+emperor(em.get('126'))+emperor(em.get('1'))+nav('genealogygod','神話上の皇祖の系譜','KAMI00001'))+block('歴代天皇を探す',filterBox('天皇名・代数で絞り込む')+imper.map(x=>row(el(x),emperor(x))).join(''))+imperialSource()+'<p class="sub">皇統譜に基づく公的系図の記載を整理したものです。古代の系譜には史料上の不確実性があります。男系は父をたどる系統を指し、女性天皇も含みます。重祚は代数別に表示します（35・37代、46・48代）。</p>');
 if(st.page==='imperialperson'){let x=em.get(st.id);if(!x)return backBtn()+'<p>未収録</p>';let p=path(x),children=descend(x),parent=em.get(String(x[2]));let siblings=parent?descend(parent).filter(y=>!same(x).has(eid(y))):[];return backBtn()+wrap('<h1>'+esc(el(x))+'</h1>'+(female.has(x[0])?'<p class="sub">女性天皇（父系の系譜を表示）</p>':'')+block('父系の系譜',p.map((y,i)=>i===p.length-1?'<div class="branch-current">'+esc(el(y))+'</div>':emperor(y)+'<div class="tree-arrow">↓</div>').join(''))+(children.length?block('子（収録範囲）',children.map(emperor).join('')):'')+(siblings.length?block('父を同じくする皇族・天皇',siblings.map(emperor).join('')):'')+(x[0]===1?nav('genealogygod','神話上の皇祖とのつながり','KAMI00062'):'')+block('祀られている神社を探す',searchButton(x[0]===125?'明仁天皇':x[0]===126?'徳仁天皇':en(x)))+imperialSource()+'<p class="sub">宮内庁系図に掲載された父系関係を表示。古代の記載は伝承を含み、すべての血縁が史学的に実証されているわけではありません。</p>');}
 return oldRender(st);
 };
 document.addEventListener('input',e=>{if(!e.target.hasAttribute('data-genealogy-filter'))return;let q=e.target.value.trim().normalize('NFKC');document.querySelectorAll('[data-genealogy-item]').forEach(x=>x.hidden=!x.dataset.genealogyItem.normalize('NFKC').includes(q));});
 document.addEventListener('click',e=>{let b=e.target.closest('[data-genealogy-search]');if(!b)return;search('word',b.dataset.genealogySearch,b.dataset.genealogySearch);});
 // Keep database axis keys unchanged. Change display labels only, without relabeling the co-enshrinement points as genealogy.
-const originalRender=render;render=async function(){const prev=state;await originalRender();if(state!==prev)return;const root=document.getElementById('app');if(!root)return;let w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){let n=w.currentNode;if(n.nodeValue.includes('仕事・趣味・暮らし'))n.nodeValue=n.nodeValue.replaceAll('仕事・趣味・暮らし','仕事・趣味・生活');}if(state.page==='god'){let id=state.id;if(gm.has(id)){const section=document.createElement('div');section.innerHTML=panel(nav('genealogygod','神さまの系譜をたどる',id));root.append(section);}}};
+const originalRender=render;render=async function(){const prev=state;await originalRender();if(state!==prev)return;const root=document.getElementById('app');if(!root)return;let w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){let n=w.currentNode;if(n.nodeValue.includes('仕事・趣味・暮らし'))n.nodeValue=n.nodeValue.replaceAll('仕事・趣味・暮らし','仕事・趣味・生活');}if(state.page==='god'){let id=state.id;if(gm.has(id)){const section=document.createElement('div');section.innerHTML=panel(nav('genealogygod','神がみの系譜をたどる',id));root.append(section);}}};
 render();
 })();
