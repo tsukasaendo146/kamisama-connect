@@ -5,39 +5,16 @@ const cdn='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/';
 
 function repairDeityNames(db,queries){
  const bad=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
- const rules=[
- [105,/^高[?？\ue055](?:神|命|大神)$/u],
- [106,/^(?:闇|暗)[?？\ue055](?:神|命|大神)$/u],
- [1,/^(?:天照)?大日[?？\ue081](?:女?貴(?:神|命|尊|大神)?|神|命|尊|之命|大神|女命|売命)$/u],
- [92,/葺不合(?:尊|命|神|大神)$/u],
- [52,/^熊野[?？\ue19e]樟日(?:命|神|尊)$/u],
- [24,/^(?:菊理|久久理)比[?？](?:神|命|尊)$/u],
- [213,/^(?:天万|万)?[?？\ue172](?:幡|機)千(?:千|々|幡)(?:姫|比売)(?:命|神)?$/u],
- [94,/^(?:味|阿遅)[?？\ue15b](?:高彦根|高日子根)(?:命|神)$/u],
- [87,/^瀬織津比[?？](?:神|命)?$/u],
- [47,/^八坂刀[?？](?:命|神)$/u],
- [32,/^(?:木之花|木花)(?:開耶|咲耶|咲夜|佐久夜)比[?？](?:命|神)$/u],
- [28,/^豊(?:受比|受毘|宇気毘)[?？](?:命|神|大神)$/u],
- [10,/^(?:倉稲|稲倉)[?？]命$/u],
- [19,/^[?？\ue19f]田(?:彦|毘古)(?:命|神|大神)$/u],
- [13,/^(?:市岐島|市杵志麻|厳島)比[?？](?:命|神)$/u],
- [39,/^多紀都毘[?？](?:命|神)$/u],
- [6,/^息長足日[?？]命$/u],
- [27,/^火之[?？]毘古神$/u],
- [50,/^奇稲田比[?？]命$/u],
- [114,/^速(?:開津|開都)比[?？](?:命|神)?$/u],
- [86,/^\ue1b1速日命$/u],
- ['RAW001970',/^白山比[?？]神$/u],
- ['RAW001475',/^白山比[?？]命$/u],
- ['RAW012793',/^白山比[?？]大神$/u]
- ].map(([id,re])=>[typeof id==='number'?'KAMI'+String(id).padStart(5,'0'):id,re]);
+ const approvedGroups={"KAMI00105":[38,307,705,1368,3551,5346,6737,15452],"KAMI00106":[81,651,2765,5277,6736,8949,15071,15109,15110,15111],"KAMI00001":[87,99,162,180,330,474,588,762,810,1414,1555,1557,2133,2461,2464,3010,3011,3012,3013,4057,4058,4059,4199,4200,8107,8108,8109,8139,8140,8141,8561,8562,8808,13170],"KAMI00052":[282,1344,1511,1605,3576,4805,4806,5423,12041,12391,12392,12458,15790],"RAW001970":[310],"RAW001475":[327,12790,12796],"KAMI00024":[346,953,2816,7175,7405,10026,11314,14043,14046],"KAMI00092":[380,566,675,1119,1818,2325,2565,3198,3571,3572,3577,4457,5405,5406,5408,5428,8740,8753,10285,10286,10289,10293,10809,10859,11569,15676,15780,15781,15782,15783],"KAMI00213":[398,2032,2033,2326,2793,3036,4105,5394,5415,5416,5417,5418,5419,5424,8402,8403,8404,8405,8406,15785],"KAMI00094":[441,1540,2942,2943,3512,3894,3895,3900,5296,5297,7316,7317,7318,15200],"RAW012793":[669],"KAMI00087":[820,908,2642,12255],"KAMI00019":[1005,1514,1643,2034,5426,5427,15791,15792,15793,15794],"RAW003511":[1501],"KAMI00028":[2286,2287,5153,5158,5161,14403,14407,14421,14422,14426],"RAW014716":[2302],"RAW006148":[2356],"KAMI00047":[2381],"KAMI00032":[2602,4595,11002,11052,11053,11061,11073,11104],"KAMI00162":[2615,2616,4249],"KAMI00183":[2735,2736,5167],"RAW001371":[2800],"KAMI00109":[2994,2997,7933,7947,7955,7956],"KAMI00023":[3023,3754,6511,8223,8225],"RAW014715":[3482],"KAMI00114":[3490,5229,5230,5231,14743],"RAW015184":[3510],"KAMI00086":[3565,5430],"RAW005629":[3605],"RAW005665":[3608],"KAMI00010":[3749,4297,5096,9243,9298,13352],"KAMI00060":[3950,7582,7594],"KAMI00003":[3987],"KAMI00006":[4505,10542,10561],"KAMI00050":[4252,9016,13383],"KAMI00013":[4381,4816,7130,7131,9382,9864,9871,9872,9891,9897,9904],"KAMI00046":[4680,10251,11797,11798,11799,11807,11813,11814,11839,13706],"RAW004715":[4714],"KAMI00039":[4746,7755],"KAMI00038":[4846,7719,7748,12691],"KAMI00077":[4903,12876],"RAW002039":[5397],"KAMI00142":[15788],"RAW003584":[5507],"KAMI00093":[5671],"RAW001057":[5789],"RAW006282":[6281],"RAW006301":[6300],"RAW002450":[7975],"KAMI00116":[8043],"KAMI00186":[8860,13039,15645],"RAW000819":[12050],"RAW001252":[12216,12217],"KAMI00027":[12263,12315,12331],"RAW003332":[12569],"RAW000405":[],"KAMI00044":[13201],"KAMI00160":[13963],"RAW000627":[],"RAW014433":[14432],"KAMI00053":[14463],"RAW001628":[14713],"KAMI00043":[15563],"RAW000722":[1930,3231,3232,10746],"RAW000571":[3416,5058,5059,13913],"RAW000682":[2563,4446,10236],"RAW000379":[1743,2624,4666,11685],"RAW001810":[2773],"RAW004718":[3564],"RAW000461":[1641,5395],"RAW001034":[2792,5412,15789],"RAW000469":[2257,4948,13318,13899,13905],"RAW000318":[4823,12568],"RAW001342":[4756,12211,12212],"RAW001891":[9091],"RAW012034":[12031],"RAW014298":[],"RAW001333":[],"KAMI00072":[14374],"KAMI00163":[],"RAW003502":[14899],"RAW015151":[2766],"RAW015155":[15148],"KAMI00123":[],"KAMI00185":[],"KAMI00084":[13331]};
+ const restoredLabels={"125":"比咩大神","270":"比咩神","1600":"比咩命","2210":"比咩明神","2519":"媛蹈鞴五十鈴媛命","3102":"媛蹈鞴五十鈴媛命","3103":"媛蹈鞴五十鈴媛命","4269":"媛蹈鞴五十鈴媛皇后","4668":"毘売神","5200":"踏鞴五十鈴姫命","9121":"媛蹈鞴五十鈴媛命","9128":"媛蹈鞴五十鈴媛命","11684":"比咩大明神","11686":"比咩神三柱","11712":"毘売大神","14087":"葛城高額比売命","14620":"踏鞴五十鈴媛命","15183":"阿蘇比咩御子神"};
  const rows=db.exec('SELECT group_id,name FROM next_discovery')[0].values;
  const names=new Map(rows);
  const broken=rows.filter(([,name])=>bad.test(name));
- const pairs=[];
- for(const [id,name] of broken){
-  const targets=[...new Set(rules.filter(([,re])=>re.test(name)).map(([to])=>to))];
-  if(targets.length===1&&names.has(targets[0])&&!bad.test(names.get(targets[0])))pairs.push([id,targets[0]]);
+ const brokenIds=new Set(broken.map(x=>x[0]));
+ const pairs=[];const seen=new Set();
+ for(const [target,ids] of Object.entries(approvedGroups)){
+  if(!names.has(target)||bad.test(names.get(target)))throw Error('Invalid collation target '+target);
+  for(const n of ids){const id='RAW'+String(n).padStart(6,'0');if(!brokenIds.has(id)||seen.has(id))throw Error('Invalid or duplicate source '+id);seen.add(id);pairs.push([id,target]);}
  }
  db.run('BEGIN');
  try{
@@ -46,6 +23,9 @@ function repairDeityNames(db,queries){
  try{for(const row of pairs){stmt.run(row);}}finally{stmt.free();}
  stmt=db.prepare('INSERT INTO kc_broken_name VALUES (?)');
  try{for(const [id] of broken){stmt.run([id]);}}finally{stmt.free();}
+ db.run('CREATE TEMP TABLE kc_restored_label(group_id TEXT PRIMARY KEY,label TEXT NOT NULL)');
+ stmt=db.prepare('INSERT INTO kc_restored_label VALUES (?,?)');
+ try{for(const [n,label] of Object.entries(restoredLabels)){const id='RAW'+String(n).padStart(6,'0');if(brokenIds.has(id)&&!seen.has(id)&&!bad.test(label))stmt.run([id,label]);}}finally{stmt.free();}
  db.run('CREATE TEMP TABLE kc_repair_target AS SELECT DISTINCT new_id group_id FROM kc_repair_map;');
  // Preserve the original bundle; only the in-memory search DB is changed.
  // Existing target relation is preferred; newly recovered raw-only links retain a review flag.
@@ -71,7 +51,7 @@ function repairDeityNames(db,queries){
  queries.stage3RelationSources="SELECT CASE WHEN EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=r.source_name) THEN coalesce((SELECT name FROM next_discovery WHERE group_id=r.group_id),'祭神名未詳') ELSE r.source_name END source_name,r.group_id,r.url,r.level,r.note FROM next_relation_source r WHERE shrine_id=?1 ORDER BY source_name";
  // Shrine details can explicitly indicate missing identification rather than silently losing a source record.
  queries.v4ShrineGods="SELECT d.group_id id,d.name,d.reading,r.has_review needs_review,r.has_attested,r.state relation_state FROM next_relation r JOIN next_discovery d ON d.group_id=r.group_id WHERE r.shrine_id=?1 ORDER BY r.has_review,d.name,d.group_id";
- queries.kcUnidentifiedGods="SELECT count(*) n FROM next_relation r JOIN kc_broken_name b ON b.group_id=r.group_id WHERE r.shrine_id=?1";
+ queries.kcUnidentifiedGods="SELECT count(*) n, sum(CASE WHEN l.label IS NULL THEN 1 ELSE 0 END) unidentified, group_concat(DISTINCT l.label) labels FROM next_relation r JOIN kc_broken_name b ON b.group_id=r.group_id LEFT JOIN kc_restored_label l ON l.group_id=r.group_id WHERE r.shrine_id=?1";
  db.run('COMMIT');
  }catch(e){db.run('ROLLBACK');throw e;}
  return {broken:broken.length,merged:pairs.length,unresolved:broken.length-pairs.length};
@@ -132,7 +112,7 @@ async function start(url,file){
  const conciseGenealogyPatches=[["『古事記』等が伝える神話上の系譜。歴史的・生物学的血縁の実証を意味しません。","『古事記』などに伝わる神々の系譜。"],["親神・子神として記される神さまを探す。禊や誓約による生成は個別ページで区別する。","親神・子神をたどる。"],["収録：",""],["件。未収録の関係もあります。","件"],["皇統譜に基づく公的系図の記載を整理したものです。古代の系譜には史料上の不確実性があります。男系は父をたどる系統を指し、女性天皇も含みます。重祚は代数別に表示します（35・37代、46・48代）。","皇統譜に基づく父系の系譜。古代の系譜には伝承を含みます。"],["宮内庁系図に掲載された父系関係を表示。古代の記載は伝承を含み、すべての血縁が史学的に実証されているわけではありません。","宮内庁の系図に基づきます。古代の系譜には伝承を含みます。"],["子（収録範囲）","子"],["関係未収録","関係する神さまの情報がありません。"]];
  let conciseCode=code;for(const [before,after] of conciseGenealogyPatches)conciseCode=conciseCode.replaceAll(before,after);
  cleanHtml=cleanHtml.replace("gs=await Q('v4ShrineGods',st.id),coord=", "gs=await Q('v4ShrineGods',st.id),missingGods=await one('kcUnidentifiedGods',st.id),coord=");
- cleanHtml=cleanHtml.replace("<h2>祀られている神様</h2>${gs.map","<h2>祀られている神様</h2>${missingGods?.n?'<p class=\"sub\">祭神名未詳</p>':''}${gs.map");
+ cleanHtml=cleanHtml.replace("<h2>祀られている神様</h2>${gs.map","<h2>祀られている神様</h2>${missingGods?.labels?missingGods.labels.split(',').map(label=>'<div class=\"card\">'+esc(label)+'</div>').join(''):''}${missingGods?.unidentified?'<p class=\"sub\">祭神名未詳</p>':''}${gs.map");
  const html=cleanHtml.replace('</body>','<script>'+(conciseCode+'\n'+bookCode).replace(/<\/script/gi,'<\\/script')+'</script></body>');
  send('ready',{html,counts});
 }
@@ -145,7 +125,12 @@ onmessage=async e=>{
    if(!db||!Object.prototype.hasOwnProperty.call(queries,p.key)||!Array.isArray(p.args))throw Error('検索条件が不正です');
    stmt=db.prepare(queries[p.key]);stmt.bind(p.args.map(String));
    const rows=[];while(stmt.step())rows.push(stmt.getAsObject());
-   for(const row of rows){if(typeof row.source_name==='string'&&/[?？�\uE000-\uF8FF\u{F0000}-\u{10FFFD}]/u.test(row.source_name))row.source_name='祭神名未詳';}
+   const damaged=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
+   const deityNameQueries=new Set(['v4List','v4Profile','v4ShrineGods','v050Names','nextDisplayReadings','identityDescriptions','identityReadingSources','uiGodList','geoList','exploreList','bookCatalog','bookNearby']);
+   if(deityNameQueries.has(p.key)){
+    for(let i=rows.length-1;i>=0;i--){const row=rows[i];if(typeof row.name==='string'&&damaged.test(row.name)){rows.splice(i,1);continue;}if(typeof row.reading==='string'&&damaged.test(row.reading))row.reading='';}
+   }
+   for(const row of rows){if(typeof row.source_name==='string'&&damaged.test(row.source_name))row.source_name='祭神名未詳';}
    send('result',{id:p.id,rows});
   }catch(error){send('result',{id:p.id,error:String(error.message||error)})}finally{if(stmt)stmt.free()}
  }
