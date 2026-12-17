@@ -2,6 +2,81 @@
 let db,queries;
 const send=(type,rest={})=>postMessage({type,...rest});
 const cdn='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/';
+
+function repairDeityNames(db,queries){
+ const bad=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
+ const rules=[
+ [105,/^高[?？\ue055](?:神|命|大神)$/u],
+ [106,/^(?:闇|暗)[?？\ue055](?:神|命|大神)$/u],
+ [1,/^(?:天照)?大日[?？\ue081](?:女?貴(?:神|命|尊|大神)?|神|命|尊|之命|大神|女命|売命)$/u],
+ [92,/葺不合(?:尊|命|神|大神)$/u],
+ [52,/^熊野[?？\ue19e]樟日(?:命|神|尊)$/u],
+ [24,/^(?:菊理|久久理)比[?？](?:神|命|尊)$/u],
+ [213,/^(?:天万|万)?[?？\ue172](?:幡|機)千(?:千|々|幡)(?:姫|比売)(?:命|神)?$/u],
+ [94,/^(?:味|阿遅)[?？\ue15b](?:高彦根|高日子根)(?:命|神)$/u],
+ [87,/^瀬織津比[?？](?:神|命)?$/u],
+ [47,/^八坂刀[?？](?:命|神)$/u],
+ [32,/^(?:木之花|木花)(?:開耶|咲耶|咲夜|佐久夜)比[?？](?:命|神)$/u],
+ [28,/^豊(?:受比|受毘|宇気毘)[?？](?:命|神|大神)$/u],
+ [10,/^(?:倉稲|稲倉)[?？]命$/u],
+ [19,/^[?？\ue19f]田(?:彦|毘古)(?:命|神|大神)$/u],
+ [13,/^(?:市岐島|市杵志麻|厳島)比[?？](?:命|神)$/u],
+ [39,/^多紀都毘[?？](?:命|神)$/u],
+ [6,/^息長足日[?？]命$/u],
+ [27,/^火之[?？]毘古神$/u],
+ [50,/^奇稲田比[?？]命$/u],
+ [114,/^速(?:開津|開都)比[?？](?:命|神)?$/u],
+ [86,/^\ue1b1速日命$/u],
+ ['RAW001970',/^白山比[?？]神$/u],
+ ['RAW001475',/^白山比[?？]命$/u],
+ ['RAW012793',/^白山比[?？]大神$/u]
+ ].map(([id,re])=>[typeof id==='number'?'KAMI'+String(id).padStart(5,'0'):id,re]);
+ const rows=db.exec('SELECT group_id,name FROM next_discovery')[0].values;
+ const names=new Map(rows);
+ const broken=rows.filter(([,name])=>bad.test(name));
+ const pairs=[];
+ for(const [id,name] of broken){
+  const targets=[...new Set(rules.filter(([,re])=>re.test(name)).map(([to])=>to))];
+  if(targets.length===1&&names.has(targets[0])&&!bad.test(names.get(targets[0])))pairs.push([id,targets[0]]);
+ }
+ db.run('BEGIN');
+ try{
+ db.run('CREATE TEMP TABLE kc_repair_map(old_id TEXT PRIMARY KEY,new_id TEXT NOT NULL); CREATE TEMP TABLE kc_broken_name(group_id TEXT PRIMARY KEY);');
+ let stmt=db.prepare('INSERT INTO kc_repair_map VALUES (?,?)');
+ try{for(const row of pairs){stmt.run(row);}}finally{stmt.free();}
+ stmt=db.prepare('INSERT INTO kc_broken_name VALUES (?)');
+ try{for(const [id] of broken){stmt.run([id]);}}finally{stmt.free();}
+ db.run('CREATE TEMP TABLE kc_repair_target AS SELECT DISTINCT new_id group_id FROM kc_repair_map;');
+ // Preserve the original bundle; only the in-memory search DB is changed.
+ // Existing target relation is preferred; newly recovered raw-only links retain a review flag.
+ db.run("CREATE TEMP TABLE kc_rel_repaired AS SELECT coalesce(m.new_id,r.group_id) group_id,r.shrine_id,max(r.has_attested) has_attested,CASE WHEN max(CASE WHEN m.old_id IS NULL AND r.has_review=0 THEN 1 ELSE 0 END)=1 THEN 0 ELSE 1 END has_review FROM next_relation r LEFT JOIN kc_repair_map m ON m.old_id=r.group_id WHERE m.old_id IS NOT NULL OR r.group_id IN (SELECT group_id FROM kc_repair_target) GROUP BY 1,2; DELETE FROM next_relation WHERE group_id IN (SELECT old_id FROM kc_repair_map UNION SELECT group_id FROM kc_repair_target); INSERT INTO next_relation(group_id,shrine_id,state,has_attested,has_review) SELECT group_id,shrine_id,CASE WHEN has_review=1 THEN '要確認' WHEN has_attested=1 THEN '典拠対応・抽出暫定' ELSE '原表記対応・暫定' END,has_attested,has_review FROM kc_rel_repaired;");
+ for(const table of ['next_map','next_names','next_reading','next_display_reading','next_reading_source','next_description','next_search_name','next_search_deity_text','next_search_evidence_rank','next_relation_source','next_tag_edge','next_tag_hit']){
+  db.run('UPDATE '+table+' SET group_id=(SELECT new_id FROM kc_repair_map WHERE old_id='+table+'.group_id) WHERE group_id IN (SELECT old_id FROM kc_repair_map)');
+ }
+ for(const table of ['next_names','next_reading','next_display_reading','next_reading_source','next_description','next_search_name','next_search_deity_text','next_search_evidence_rank','next_tag_edge']){
+  db.run('DELETE FROM '+table+' WHERE group_id IN (SELECT group_id FROM kc_repair_target) AND rowid NOT IN (SELECT min(rowid) FROM '+table+' WHERE group_id IN (SELECT group_id FROM kc_repair_target) GROUP BY '+db.exec('PRAGMA table_info('+table+')')[0].values.map(c=>'"'+c[1]+'"').join(',')+')');
+ }
+ db.run('CREATE TEMP TABLE kc_repair_tags AS SELECT tag_id,group_id,min(priority) priority FROM next_tag_hit WHERE group_id IN (SELECT group_id FROM kc_repair_target) GROUP BY tag_id,group_id; DELETE FROM next_tag_hit WHERE group_id IN (SELECT group_id FROM kc_repair_target); INSERT INTO next_tag_hit SELECT * FROM kc_repair_tags;');
+ db.run("DELETE FROM next_place_order WHERE group_id IN (SELECT old_id FROM kc_repair_map UNION SELECT group_id FROM kc_repair_target); INSERT INTO next_place_order(group_id,pos,shrine_id) SELECT r.group_id,row_number() OVER(PARTITION BY r.group_id ORDER BY r.has_review,r.has_attested DESC,s.prefecture,s.name,s.id),r.shrine_id FROM next_relation r JOIN shrine s ON s.id=r.shrine_id WHERE r.group_id IN (SELECT group_id FROM kc_repair_target); UPDATE next_discovery SET n=(SELECT count(*) FROM next_relation r WHERE r.group_id=next_discovery.group_id),needs_review=coalesce((SELECT max(has_review) FROM next_relation r WHERE r.group_id=next_discovery.group_id),0) WHERE group_id IN (SELECT group_id FROM kc_repair_target);");
+ // Keep unresolved source groups and shrine links for future collation; do not treat them as named gods in lists.
+ db.run('ALTER TABLE next_discovery RENAME TO kc_discovery_source; CREATE TEMP VIEW next_discovery AS SELECT d.rowid rowid,d.group_id,d.name,d.reading,d.n,d.type,d.needs_review FROM kc_discovery_source d WHERE NOT EXISTS(SELECT 1 FROM kc_broken_name b WHERE b.group_id=d.group_id);');
+ // Search aliases remain searchable; only the display of unreadable source labels is suppressed.
+ const filter="name NOT LIKE '%?%' AND name NOT LIKE '%？%' AND name NOT LIKE '%�%' AND NOT EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=name COLLATE BINARY)";
+ // Unqualified name in correlated subquery would shadow outer column: qualify per query.
+ const clean=(col)=>"NOT EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source broken ON broken.group_id=b.group_id WHERE broken.name="+col+") AND instr("+col+",'?')=0 AND instr("+col+",'？')=0 AND instr("+col+",'�')=0";
+ for(const [key,table] of [['v050Names','next_names'],['nextDisplayReadings','next_display_reading'],['identityReadingSources','next_reading_source']]){
+  if(queries[key])queries[key]=queries[key].replace('WHERE group_id=?1','WHERE group_id=?1 AND '+clean(table+'.name'));
+ }
+ // Preserve raw source strings in database; use the repaired name or a neutral label in source panels.
+ queries.stage3RelationSources="SELECT CASE WHEN EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=r.source_name) THEN coalesce((SELECT name FROM next_discovery WHERE group_id=r.group_id),'祭神名未詳') ELSE r.source_name END source_name,r.group_id,r.url,r.level,r.note FROM next_relation_source r WHERE shrine_id=?1 ORDER BY source_name";
+ // Shrine details can explicitly indicate missing identification rather than silently losing a source record.
+ queries.v4ShrineGods="SELECT d.group_id id,d.name,d.reading,r.has_review needs_review,r.has_attested,r.state relation_state FROM next_relation r JOIN next_discovery d ON d.group_id=r.group_id WHERE r.shrine_id=?1 ORDER BY r.has_review,d.name,d.group_id";
+ queries.kcUnidentifiedGods="SELECT count(*) n FROM next_relation r JOIN kc_broken_name b ON b.group_id=r.group_id WHERE r.shrine_id=?1";
+ db.run('COMMIT');
+ }catch(e){db.run('ROLLBACK');throw e;}
+ return {broken:broken.length,merged:pairs.length,unresolved:broken.length-pairs.length};
+}
+
 async function start(url,file){
  send('progress',{message:'全国の神社データを読み込んでいます'});
  let buf;
@@ -34,6 +109,8 @@ async function start(url,file){
  db.run(meta.rebuild);
  const counts=['shrine','next_discovery','next_relation','next_unconnected_reason'].map(t=>db.exec('SELECT count(*) FROM '+t)[0].values[0][0]);
  if(counts[0]!==meta.counts.shrines||counts[1]!==meta.counts.groups||counts[2]!==meta.counts.relations||counts[3]!==meta.counts.unconnected)throw Error('全国データの件数が一致しません');
+ const repaired=repairDeityNames(db,queries);
+ console.info('Deity name repair:',repaired);
  const gr=await fetch(new URL('genealogy.js',self.location.href),{cache:'no-cache'});
  if(!gr.ok)throw Error('系譜情報を読み込めませんでした。再読み込みしてください。');
  const code=await gr.text();
@@ -54,6 +131,7 @@ async function start(url,file){
  cleanHtml=cleanHtml.replaceAll('<p class="sub"></p>','').replaceAll('<div class="sub"></div>','');
  const conciseGenealogyPatches=[["『古事記』等が伝える神話上の系譜。歴史的・生物学的血縁の実証を意味しません。","『古事記』などに伝わる神々の系譜。"],["親神・子神として記される神さまを探す。禊や誓約による生成は個別ページで区別する。","親神・子神をたどる。"],["収録：",""],["件。未収録の関係もあります。","件"],["皇統譜に基づく公的系図の記載を整理したものです。古代の系譜には史料上の不確実性があります。男系は父をたどる系統を指し、女性天皇も含みます。重祚は代数別に表示します（35・37代、46・48代）。","皇統譜に基づく父系の系譜。古代の系譜には伝承を含みます。"],["宮内庁系図に掲載された父系関係を表示。古代の記載は伝承を含み、すべての血縁が史学的に実証されているわけではありません。","宮内庁の系図に基づきます。古代の系譜には伝承を含みます。"],["子（収録範囲）","子"],["関係未収録","関係する神さまの情報がありません。"]];
  let conciseCode=code;for(const [before,after] of conciseGenealogyPatches)conciseCode=conciseCode.replaceAll(before,after);
+ cleanHtml=cleanHtml.replace("gs=await Q('v4ShrineGods',st.id),coord=", "gs=await Q('v4ShrineGods',st.id),missingGods=await one('kcUnidentifiedGods',st.id),coord=");
  const html=cleanHtml.replace('</body>','<script>'+(conciseCode+'\n'+bookCode).replace(/<\/script/gi,'<\\/script')+'</script></body>');
  send('ready',{html,counts});
 }
@@ -66,6 +144,7 @@ onmessage=async e=>{
    if(!db||!Object.prototype.hasOwnProperty.call(queries,p.key)||!Array.isArray(p.args))throw Error('検索条件が不正です');
    stmt=db.prepare(queries[p.key]);stmt.bind(p.args.map(String));
    const rows=[];while(stmt.step())rows.push(stmt.getAsObject());
+   for(const row of rows){if(typeof row.source_name==='string'&&/[?？�\uE000-\uF8FF\u{F0000}-\u{10FFFD}]/u.test(row.source_name))row.source_name='祭神名未詳';}
    send('result',{id:p.id,rows});
   }catch(error){send('result',{id:p.id,error:String(error.message||error)})}finally{if(stmt)stmt.free()}
  }
