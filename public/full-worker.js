@@ -5,8 +5,8 @@ const cdn='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/';
 
 function repairDeityNames(db,queries){
  const bad=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
- const approvedGroups={"KAMI00105":[38,307,705,1368,3551,5346,6737,15452],"KAMI00106":[81,651,2765,5277,6736,8949,15071,15109,15110,15111],"KAMI00001":[87,99,162,180,330,474,588,762,810,1414,1555,1557,2133,2461,2464,3010,3011,3012,3013,4057,4058,4059,4199,4200,8107,8108,8109,8139,8140,8141,8561,8562,8808,13170],"KAMI00052":[282,1344,1511,1605,3576,4805,4806,5423,12041,12391,12392,12458,15790],"RAW001970":[310],"RAW001475":[327,12790,12796],"KAMI00024":[346,953,2816,7175,7405,10026,11314,14043,14046],"KAMI00092":[380,566,675,1119,1818,2325,2565,3198,3571,3572,3577,4457,5405,5406,5408,5428,8740,8753,10285,10286,10289,10293,10809,10859,11569,15676,15780,15781,15782,15783],"KAMI00213":[398,2032,2033,2326,2793,3036,4105,5394,5415,5416,5417,5418,5419,5424,8402,8403,8404,8405,8406,15785],"KAMI00094":[441,1540,2942,2943,3512,3894,3895,3900,5296,5297,7316,7317,7318,15200],"RAW012793":[669],"KAMI00087":[820,908,2642,12255],"KAMI00019":[1005,1514,1643,2034,5426,5427,15791,15792,15793,15794],"RAW003511":[1501],"KAMI00028":[2286,2287,5153,5158,5161,14403,14407,14421,14422,14426],"RAW014716":[2302],"RAW006148":[2356],"KAMI00047":[2381],"KAMI00032":[2602,4595,11002,11052,11053,11061,11073,11104],"KAMI00162":[2615,2616,4249],"KAMI00183":[2735,2736,5167],"RAW001371":[2800],"KAMI00109":[2994,2997,7933,7947,7955,7956],"KAMI00023":[3023,3754,6511,8223,8225],"RAW014715":[3482],"KAMI00114":[3490,5229,5230,5231,14743],"RAW015184":[3510],"KAMI00086":[3565,5430],"RAW005629":[3605],"RAW005665":[3608],"KAMI00010":[3749,4297,5096,9243,9298,13352],"KAMI00060":[3950,7582,7594],"KAMI00003":[3987],"KAMI00006":[4505,10542,10561],"KAMI00050":[4252,9016,13383],"KAMI00013":[4381,4816,7130,7131,9382,9864,9871,9872,9891,9897,9904],"KAMI00046":[4680,10251,11797,11798,11799,11807,11813,11814,11839,13706],"RAW004715":[4714],"KAMI00039":[4746,7755],"KAMI00038":[4846,7719,7748,12691],"KAMI00077":[4903,12876],"RAW002039":[5397],"KAMI00142":[15788],"RAW003584":[5507],"KAMI00093":[5671],"RAW001057":[5789],"RAW006282":[6281],"RAW006301":[6300],"RAW002450":[7975],"KAMI00116":[8043],"KAMI00186":[8860,13039,15645],"RAW000819":[12050],"RAW001252":[12216,12217],"KAMI00027":[12263,12315,12331],"RAW003332":[12569],"RAW000405":[],"KAMI00044":[13201],"KAMI00160":[13963],"RAW000627":[],"RAW014433":[14432],"KAMI00053":[14463],"RAW001628":[14713],"KAMI00043":[15563],"RAW000722":[1930,3231,3232,10746],"RAW000571":[3416,5058,5059,13913],"RAW000682":[2563,4446,10236],"RAW000379":[1743,2624,4666,11685],"RAW001810":[2773],"RAW004718":[3564],"RAW000461":[1641,5395],"RAW001034":[2792,5412,15789],"RAW000469":[2257,4948,13318,13899,13905],"RAW000318":[4823,12568],"RAW001342":[4756,12211,12212],"RAW001891":[9091],"RAW012034":[12031],"RAW014298":[],"RAW001333":[],"KAMI00072":[14374],"KAMI00163":[],"RAW003502":[14899],"RAW015151":[2766],"RAW015155":[15148],"KAMI00123":[],"KAMI00185":[],"KAMI00084":[13331]};
- const restoredLabels={"125":"比咩大神","270":"比咩神","1600":"比咩命","2210":"比咩明神","2519":"媛蹈鞴五十鈴媛命","3102":"媛蹈鞴五十鈴媛命","3103":"媛蹈鞴五十鈴媛命","4269":"媛蹈鞴五十鈴媛皇后","4668":"毘売神","5200":"踏鞴五十鈴姫命","9121":"媛蹈鞴五十鈴媛命","9128":"媛蹈鞴五十鈴媛命","11684":"比咩大明神","11686":"比咩神三柱","11712":"毘売大神","14087":"葛城高額比売命","14620":"踏鞴五十鈴媛命","15183":"阿蘇比咩御子神"};
+ const approvedGroups={"KAMI00105":[38,307,705,1368,3551,5346,6737,15452],"KAMI00106":[81,651,2765,5277,6736,8949,15071,15109,15110,15111],"KAMI00001":[87,99,162,180,330,474,588,762,810,1414,1555,1557,2133,2461,2464,3010,3011,3012,3013,4057,4058,4059,4199,4200,8107,8108,8109,8139,8140,8141,8561,8562,8808,13170],"KAMI00052":[282,1344,1511,1605,3576,4805,4806,5423,12041,12391,12392,12458,15790],"RAW001970":[310],"RAW001475":[327,12790,12796],"KAMI00024":[346,953,2816,7175,7405,10026,11314,14043,14046],"KAMI00092":[380,566,675,1119,1818,2325,2565,3198,3571,3572,3577,4457,5405,5406,5408,5428,8740,8753,10285,10286,10289,10293,10809,10859,11569,15676,15780,15781,15782,15783],"KAMI00213":[398,2032,2033,2326,2793,3036,4105,5394,5415,5416,5417,5418,5419,5424,8402,8403,8404,8405,8406,15785],"KAMI00094":[441,1540,2942,2943,3512,3894,3895,3900,5296,5297,7316,7317,7318,15200],"RAW012793":[669],"KAMI00087":[820,908,2642,12255],"KAMI00019":[1005,1514,1643,2034,5426,5427,15791,15792,15793,15794],"RAW003511":[1501],"KAMI00028":[2286,2287,5153,5158,5161,14403,14407,14421,14422,14426],"RAW014716":[2302],"RAW006148":[2356],"KAMI00047":[2381],"KAMI00032":[2602,4595,11002,11052,11053,11061,11073,11104],"KAMI00162":[2615,2616,4249],"KAMI00183":[2735,2736,5167],"RAW001371":[2800],"KAMI00109":[2994,2997,7933,7947,7955,7956],"KAMI00023":[3023,3754,6511,8223,8225],"RAW014715":[3482],"KAMI00114":[3490,5229,5230,5231,14743],"RAW015184":[3510],"KAMI00086":[3565,5430],"RAW005629":[3605],"RAW005665":[3608],"KAMI00010":[3749,4297,5096,9243,9298,13352],"KAMI00060":[3950,7582,7594],"KAMI00003":[3987],"KAMI00006":[4505,10542,10561],"KAMI00050":[4252,9016,13383],"KAMI00013":[4381,4816,7130,7131,9382,9864,9871,9872,9891,9897,9904],"KAMI00046":[4680,10251,11797,11798,11799,11807,11813,11814,11839,13706],"RAW004715":[4714],"KAMI00039":[4746,7755],"KAMI00038":[4846,7719,7748,12691],"KAMI00077":[4903,12876],"RAW002039":[5397],"KAMI00142":[15788],"RAW003584":[5507],"KAMI00093":[5671],"RAW001057":[5789],"RAW006282":[6281],"RAW006301":[6300],"RAW002450":[7975],"KAMI00116":[8043],"KAMI00186":[8860,13039,15645],"RAW000819":[12050],"RAW001252":[12216,12217],"KAMI00027":[12263,12315,12331],"RAW003332":[12569],"RAW000405":[],"KAMI00044":[13201],"KAMI00160":[13963],"RAW000627":[],"RAW014433":[14432],"KAMI00053":[14463],"RAW001628":[14713],"KAMI00043":[15563],"RAW000722":[1930,3231,3232,10746],"RAW000571":[3416,5058,5059,13913],"RAW000682":[2563,4446,10236],"RAW000379":[1743,2624,4666,11685],"RAW001810":[2773],"RAW004718":[3564],"RAW000461":[1641,5395],"RAW001034":[2792,5412,15789],"RAW000469":[2257,4948,13318,13899,13905],"RAW000318":[4823,12568],"RAW001342":[4756,12211,12212],"RAW001891":[9091],"RAW012034":[12031],"RAW014298":[],"RAW001333":[],"KAMI00072":[14374],"KAMI00163":[],"RAW003502":[14899],"RAW015151":[2766],"RAW015155":[15148],"KAMI00123":[],"KAMI00185":[],"KAMI00084":[13331],"RAW000349":[3812],"KAMI00081":[6760],"RAW006375":[6374],"RAW005187":[14575]};
+ const restoredLabels={"125":"比咩大神","270":"比咩神","1600":"比咩命","2210":"比咩明神","2519":"媛蹈鞴五十鈴媛命","2794":"甕速日命","3102":"媛蹈鞴五十鈴媛命","3103":"媛蹈鞴五十鈴媛命","3700":"伊波乃比売命","3738":"佐伎多麻比売命","4258":"奥津比咩神","4269":"媛蹈鞴五十鈴媛皇后","4668":"毘売神","5200":"踏鞴五十鈴姫命","5429":"蚶貝比売命","5432":"雌鳥皇子","5837":"久爾都比売命","6295":"伊豆牟比咩命","6307":"伊賀牟比売命","7982":"大山祇能命","8396":"天槵津大来目神","8627":"天忍比咩命","9121":"媛蹈鞴五十鈴媛命","9128":"媛蹈鞴五十鈴媛命","10656":"手速比咩神","11413":"椎葉円比咩命","11532":"櫛色天蘿箇彦命","11684":"比咩大明神","11686":"比咩神三柱","11712":"毘売大神","12528":"狭穂比売命","13601":"細川韶邦","14087":"葛城高額比売命","14191":"蘇我比咩大神","14620":"踏鞴五十鈴媛命","14666":"辺津比咩神","15183":"阿蘇比咩御子神","15451":"高龗命","15633":"鮠玉白珠比咩命","15784":"龗神"};
  const rows=db.exec('SELECT group_id,name FROM next_discovery')[0].values;
  const names=new Map(rows);
  const broken=rows.filter(([,name])=>bad.test(name));
@@ -48,13 +48,76 @@ function repairDeityNames(db,queries){
   if(queries[key])queries[key]=queries[key].replace('WHERE group_id=?1','WHERE group_id=?1 AND '+clean(table+'.name'));
  }
  // Preserve raw source strings in database; use the repaired name or a neutral label in source panels.
- queries.stage3RelationSources="SELECT CASE WHEN EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=r.source_name) THEN coalesce((SELECT name FROM next_discovery WHERE group_id=r.group_id),'祭神名未詳') ELSE r.source_name END source_name,r.group_id,r.url,r.level,r.note FROM next_relation_source r WHERE shrine_id=?1 ORDER BY source_name";
+ queries.stage3RelationSources="SELECT CASE WHEN EXISTS(SELECT 1 FROM kc_broken_name b JOIN kc_discovery_source d ON d.group_id=b.group_id WHERE d.name=r.source_name) THEN coalesce((SELECT label FROM kc_restored_label WHERE group_id=r.group_id),(SELECT name FROM next_discovery WHERE group_id=r.group_id),'祭神名未詳') ELSE r.source_name END source_name,r.group_id,r.url,r.level,r.note FROM next_relation_source r WHERE shrine_id=?1 ORDER BY source_name";
  // Shrine details can explicitly indicate missing identification rather than silently losing a source record.
  queries.v4ShrineGods="SELECT d.group_id id,d.name,d.reading,r.has_review needs_review,r.has_attested,r.state relation_state FROM next_relation r JOIN next_discovery d ON d.group_id=r.group_id WHERE r.shrine_id=?1 ORDER BY r.has_review,d.name,d.group_id";
  queries.kcUnidentifiedGods="SELECT count(*) n, sum(CASE WHEN l.label IS NULL THEN 1 ELSE 0 END) unidentified, group_concat(DISTINCT l.label) labels FROM next_relation r JOIN kc_broken_name b ON b.group_id=r.group_id LEFT JOIN kc_restored_label l ON l.group_id=r.group_id WHERE r.shrine_id=?1";
  db.run('COMMIT');
  }catch(e){db.run('ROLLBACK');throw e;}
  return {broken:broken.length,merged:pairs.length,unresolved:broken.length-pairs.length};
+}
+
+
+function repairLocalities(db){
+ const bad=/[?？�\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/u;
+ // Shrine names: explicit IDs, reading-constrained normalization, or recorded kana when the kanji is uncertain.
+ const exact={"177":"稗田神社","405":"波布比咩命神社","454":"笠䅣稲荷神社","837":"みか神社","996":"蘇我比咩神社","2624":"龗神社","3485":"籰繰神社","3521":"伊古奈比咩命神社","4318":"白山比咩神社","4327":"社城八幡神社","4633":"薭田野神社","4732":"阿知江磯部神社","4963":"蹉跎神社","6002":"大日孁貴神社","7245":"榺神社","8518":"槵觸神社","20793":"大瀧龗神社","22365":"姫子島神社","26506":"高龗神社","27708":"高龗神社","30089":"峴神社","37184":"篳篥神社","37564":"椒神社","40061":"鸕鷀神社","45898":"帆山神社","47208":"金毘羅神社","47211":"金毘羅神社","52603":"二子神社","53034":"頤氣神社","53718":"頤氣神社","57000":"波布比咩命神社","57128":"多胡神社","58002":"薩埵神社","68029":"霻霳神社","68032":"儛草神社","71200":"草野神社","76492":"高龗神社","78586":"蛟蝄神社","78630":"蛟蝄神社","78776":"高津比咩神社","66113":"五所神社"};
+ // Only preserve exact entries where a spelling is independently supported or an unambiguous conventional restoration.
+ for(const id of ['4327','4732','22365','37184','37564','45898','57128','58002','53034','53718','57000','78586','78630','78776','47208','47211'])delete exact[id];
+ const addressRules=[
+ ['京都府亀岡市?野町','京都府亀岡市稗田野町'],['京都府亀岡市?田野町','京都府亀岡市稗田野町'],
+ ['福岡町開?616','福岡町開馞616'],['弥彦村大字?穴','弥彦村大字魵穴'],['小千谷市大字?生','小千谷市大字薭生'],
+ ['富士見町富士見?木','富士見町富士見とちの木'],['村山市大字?山','村山市大字櫤山'],
+ ['櫛引町大字?代','櫛引町大字𣗄代'],['小名部字?畑','小名部字葈畑'],
+ ['矢祭町大字大?字町','矢祭町大字大垬字町'],['石越町南郷字?台','石越町南郷字鰢台'],
+ ['前橋市?島町','前橋市橳島町']
+ ];
+ const repairedAddress=value=>{let v=value||'';for(const [a,b] of addressRules)v=v.split(a).join(b);return v;};
+ const normalizedName=(id,name,reading)=>{
+  if(exact[id])return [exact[id],'name'];
+  if(/^白山比[?？](?:能)?(?:神社|社)$/u.test(name)||/白山比[?？](?:神社|社)$/u.test(name))return [name.replace('比?','比咩').replace('比？','比咩'),'standard'];
+  if(/^(?:大日|豊日|日)[?？\uE081]/u.test(name)&&/ひるめ/u.test(reading))return [name.replace(/[?？\uE081]/u,'孁'),'standard'];
+  if(/^高[?？](?:神社|社)$/u.test(name)&&/^たかお[かが]み/u.test(reading))return [name.replace(/[?？]/u,'龗'),'standard'];
+  if(/^闇[?？]神社$/u.test(name)&&/^くらおかみ/u.test(reading))return ['闇龗神社','standard'];
+  if(/^比[?？]/u.test(name)&&/^ひめ/u.test(reading))return [name.replace(/[?？]/u,'咩'),'standard'];
+  if(/比[?？]/u.test(name)&&/ひめ/u.test(reading))return [name.replace(/比[?？]/u,'比咩'),'standard'];
+  if(reading&&!bad.test(reading))return [reading.replace(/じんじゃ$/u,'神社').replace(/じんしゃ$/u,'神社').replace(/しゃ$/u,'社'),'kana'];
+  return [null,'unresolved'];
+ };
+ const nameRows=db.exec('SELECT id,name,reading FROM shrine')[0].values.filter(r=>bad.test(r[1]));
+ const addresses=db.exec('SELECT shrine_id,original_address,modern_candidate FROM next_address')[0].values.filter(r=>bad.test(r[1]||'')||bad.test(r[2]||''));
+ let exactCount=0,standardCount=0,kanaCount=0,addrCount=0;
+ db.run('BEGIN');
+ try{
+ db.run('CREATE TEMP TABLE kc_shrine_name_source(id TEXT,original_name TEXT,display_name TEXT,method TEXT); CREATE TEMP TABLE kc_address_source(shrine_id TEXT,original_address TEXT,modern_candidate TEXT);');
+ const sn=db.prepare('INSERT INTO kc_shrine_name_source VALUES(?,?,?,?)');
+ const an=db.prepare('INSERT INTO kc_address_source VALUES(?,?,?)');
+ try{
+ for(const [id,name,reading] of nameRows){
+  const [newName,method]=normalizedName(id,name,reading||'');
+  if(!newName||bad.test(newName))continue;
+  sn.run([id,name,newName,method]);
+  db.run('UPDATE shrine SET name=? WHERE id=?',[newName,id]);
+  db.run('UPDATE next_search_shrine SET body=replace(body,?,?)||? WHERE shrine_id=?',[name,newName,newName.normalize('NFKC'),id]);
+  db.run("UPDATE next_external SET query=replace(query,?,?),query_detail=replace(query_detail,?,?),map_query=replace(map_query,?,?) WHERE kind='shrine' AND id=?",[name,newName,name,newName,name,newName,id]);
+  if(method==='kana')kanaCount++;else if(method==='standard')standardCount++;else exactCount++;
+ }
+ for(const [id,original,modern] of addresses){
+  const a=repairedAddress(original),m=repairedAddress(modern);
+  if(bad.test(a)||bad.test(m))continue;
+  an.run([id,original,modern]);
+  db.run('UPDATE next_address SET original_address=?,modern_candidate=? WHERE shrine_id=?',[a,m,id]);
+  for(const [old,v] of [[original,a],[modern,m]]){
+   if(!old||old===v)continue;
+   db.run('UPDATE next_search_address SET body=replace(body,?,?)||? WHERE shrine_id=?',[old,v,v.normalize('NFKC'),id]);
+   db.run("UPDATE next_external SET query=replace(query,?,?),query_detail=replace(query_detail,?,?),map_query=replace(map_query,?,?) WHERE kind='shrine' AND id=?",[old,v,old,v,old,v,id]);
+  }
+  addrCount++;
+ }
+ }finally{sn.free();an.free();}
+ db.run('COMMIT');
+ }catch(e){db.run('ROLLBACK');throw e;}
+ return {shrineNames:nameRows.length,exactCount,standardCount,kanaCount,addresses:addresses.length,addrCount};
 }
 
 async function start(url,file){
@@ -89,6 +152,8 @@ async function start(url,file){
  db.run(meta.rebuild);
  const counts=['shrine','next_discovery','next_relation','next_unconnected_reason'].map(t=>db.exec('SELECT count(*) FROM '+t)[0].values[0][0]);
  if(counts[0]!==meta.counts.shrines||counts[1]!==meta.counts.groups||counts[2]!==meta.counts.relations||counts[3]!==meta.counts.unconnected)throw Error('全国データの件数が一致しません');
+ const localities=repairLocalities(db);
+ console.info('Locality repair:',localities);
  const repaired=repairDeityNames(db,queries);
  console.info('Deity name repair:',repaired);
  const gr=await fetch(new URL('genealogy.js',self.location.href),{cache:'no-cache'});
