@@ -32,6 +32,9 @@ header{padding-inline:max(10px,calc((100vw - 600px)/2))}
 .sysmenu .chip{font-size:15px;min-height:40px}
 .sysmenu button[aria-pressed=true]{background:#ad493b;color:white}
 .dock{max-height:40vh;overflow:auto}
+.sysmenu button.chip{max-width:100%;min-height:44px;line-height:1.45;white-space:normal}
+.grid button[data-act=axis]{min-height:44px;line-break:strict;text-wrap:balance}
+.sysmenu button.chip[aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:white}
 </style></head><body><header id="top"></header><main id="app">神さまコネクトを開いています…</main><script>'use strict';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,''),num=v=>Number(v||0).toLocaleString('ja-JP');
 const groups=['仕事・趣味・暮らし','願い・ご利益','神話・歴史・自然','同じ神社の祭神を通じた接点'];let state={page:'home'},stack=[],seq=0;
@@ -90,8 +93,8 @@ function useCatalog(c){
  if(!validCatalog(c))throw Error('系統分類を読み込めませんでした。')
  systems=c.systems.map(({id:tag_id,label,section,aliases,members})=>{
   const t={tag_id,label,section,aliases,axis:axes[3]}
-  if(!T.has(tag_id))T.set(tag_id,t)
-  for(const x of [label,...aliases])systemWords.set(norm(x),tag_id)
+  T.set(tag_id,t)
+  for(const x of [label,...aliases])if(!Object.values(menuSpec).some(([,l,a])=>l===x||a.includes(x)))systemWords.set(norm(x),tag_id)
   for(const k of members){
    const g=G.get(k)
    ;(g.systems??=[]).push(tag_id)
@@ -103,8 +106,41 @@ function useCatalog(c){
 function sections(fn){
  return join(unique(systems.map(t=>t.section)),name=>section(name,fn(systems.filter(t=>t.section===name))))
 }
-function systemMenu(){
- return '<div class="sysmenu">'+sections(ts=>chips('mid',ts.map(t=>t.tag_id)))+'</div>'
+const menuSpec={"w.love:縁結び":["恋愛・ご縁","縁結び",["えんむすび","良縁","ご縁","婚活"]],"w.love:恋愛成就":["恋愛・ご縁","恋愛成就",["恋愛","恋","愛情"]],"w.love:縁切り":["恋愛・ご縁","縁切り",["悪縁切り"]],"w.family:夫婦円満":["家庭・子育て","夫婦円満",[]],"w.family:家内安全":["家庭・子育て","家内安全",[]],"w.family:子授け":["家庭・子育て","子授け",["子宝","子授かり"]],"w.family:安産":["家庭・子育て","安産",[]],"w.family:子供の成長":["家庭・子育て","子どもの成長",["子育て","子供"]],"w.health:健康":["健康・長寿","健康",["健康祈願","無病息災"]],"w.health:病気平癒":["健康・長寿","病気平癒",["病気回復","病気治癒"]],"w.health:疫病除け":["健康・長寿","疫病除け",[]],"w.health:長寿":["健康・長寿","長寿",["健康長寿"]],"w.study:学業成就":["学業・試験","学業成就",["勉強","学問"]],"w.study:合格祈願":["学業・試験","合格祈願",["受験","試験","合格"]],"w.study:知恵":["学業・試験","知恵",[]],"w.challenge:必勝":["勝負・上達","必勝",["勝負","勝利"]],"w.challenge:スポーツ上達":["勝負・上達","スポーツ上達",["運動","スポーツ"]],"w.challenge:技芸上達":["勝負・上達","技芸上達",[]],"w.work:就職":["仕事・商売","就職",["就活","就職活動"]],"w.work:出世":["仕事・商売","出世",[]],"w.work:開業":["仕事・商売","開業",["起業","独立"]],"w.work:商売繁盛":["仕事・商売","商売繁盛",["商売","繁盛"]],"w.wealth:金運":["お金・財産","金運",["金運上昇","お金"]],"w.wealth:財産守護":["お金・財産","財産守護",[]],"w.luck:厄除け":["厄除け・道開き","厄除け",["厄よけ","厄払い","厄祓い"]],"w.life:道開き":["厄除け・道開き","道開き",["道拓き","道ひらき"]],"w.safety:交通安全":["交通・旅の安全","交通安全",[]],"w.safety:旅行安全":["交通・旅の安全","旅行安全",[]],"w.safety:海上安全":["交通・旅の安全","海上安全",[]],"w.safety:航空安全":["交通・旅の安全","航空安全",[]],"w.safety:防災":["災害除け","防災",[]],"w.safety:火難除け":["災害除け","火難除け",["火伏せ","火除け"]],"w.safety:雷除け":["災害除け","雷除け",[]],"w.harvest:五穀豊穣":["実り・天候","五穀豊穣",[]],"w.harvest:大漁":["実り・天候","大漁",[]],"w.weather:晴天":["実り・天候","晴天",[]],"w.weather:祈雨":["実り・天候","雨乞い",["雨ごい"]],"w.community:地域繁栄":["地域・国","地域繁栄",[]],"w.community:国家安泰":["地域・国","国家安泰",[]],"a.commerce:商業":["商い・経営","商業",[]],"a.commerce:経営":["商い・経営","経営",[]],"a.commerce:金融":["商い・経営","金融",[]],"a.commerce:交易":["商い・経営","交易",[]],"a.travel:旅":["旅・交通・運送","旅",[]],"a.travel:自動車":["旅・交通・運送","自動車",["車","トラック","運送","陸運"]],"a.travel:鉄道":["旅・交通・運送","鉄道",["電車","運送"]],"a.travel:船舶":["旅・交通・運送","船舶",["船","海運","運送"]],"a.travel:航空":["旅・交通・運送","航空",["飛行機","空運","運送"]],"a.medicine:医療":["医療・福祉","医療",[]],"a.medicine:医薬":["医療・福祉","医薬",["薬","薬学"]],"a.medicine:看護":["医療・福祉","看護",[]],"a.medicine:介護":["医療・福祉","介護",[]],"a.education:教育":["学問・教育","教育",[]],"a.education:学術":["学問・教育","学術",[]],"a.education:研究":["学問・教育","研究",[]],"a.education:文字・書物":["学問・教育","文字・書物",[]],"a.farm:農業":["農林水産業","農業",[]],"a.farm:林業":["農林水産業","林業",[]],"a.farm:漁業":["農林水産業","漁業",[]],"a.farm:畜産":["農林水産業","畜産",[]],"a.farm:養蚕":["農林水産業","養蚕",[]],"a.farm:狩猟":["農林水産業","狩猟",[]],"a.building:建築":["建築・土木","建築",[]],"a.farm:造園":["建築・土木","造園",[]],"a.building:治水":["建築・土木","治水",[]],"a.building:開拓":["建築・土木","開拓",[]],"a.industry:機械":["工業・工芸","機械",[]],"a.industry:金属":["工業・工芸","金属",[]],"a.industry:鋳造":["工業・工芸","鋳造",["鋳物"]],"a.industry:刀剣":["工業・工芸","刀剣",["刀","日本刀"]],"a.art:工芸":["工業・工芸","工芸",[]],"a.industry:陶器":["工業・工芸","陶器",["陶芸"]],"a.industry:木材加工":["工業・工芸","木材加工",[]],"a.industry:家具製作":["工業・工芸","家具製作",[]],"a.industry:製紙":["工業・工芸","製紙",[]],"a.art:音楽":["芸術・芸能","音楽",[]],"a.art:舞踊":["芸術・芸能","舞踊",["踊り","ダンス"]],"a.art:演劇":["芸術・芸能","演劇",[]],"a.art:和歌":["芸術・芸能","和歌",[]],"a.art:書道":["芸術・芸能","書道",[]],"a.sports:武道":["スポーツ・武芸","武道",["武術"]],"a.sports:弓道":["スポーツ・武芸","弓道",[]],"a.sports:相撲":["スポーツ・武芸","相撲",[]],"a.food:料理":["食・料理","料理",["調理"]],"a.food:菓子":["食・料理","菓子",["お菓子"]],"a.food:米":["食・料理","米",[]],"a.food:塩":["食・料理","塩",[]],"a.food:庖丁":["食・料理","包丁",[]],"a.food:酒造":["食・料理","酒造",["酒造り","日本酒"]],"a.food:製塩":["食・料理","製塩",[]],"a.beauty:衣服":["衣服・手仕事","衣服",[]],"a.beauty:裁縫":["衣服・手仕事","裁縫",[]],"a.industry:織物":["衣服・手仕事","織物",["機織り"]],"a.building:住居":["住まい・家事","住居",[]],"a.daily:台所":["住まい・家事","台所",[]],"a.daily:竈":["住まい・家事","かまど",[]],"a.daily:井戸":["住まい・家事","井戸",[]],"a.daily:厠":["住まい・家事","厠（トイレ）",["トイレ"]],"a.animals:牛":["動物","牛",[]],"a.animals:鳥":["動物","鳥",[]],"topic:天地のはじまり":["天地の始まり","天地開闢",[]],"topic:造化三神":["天地の始まり","造化三神",[]],"n.myth:国生み":["天地の始まり","国生み",["国産み"]],"topic:神生み":["天地の始まり","神生み",[]],"topic:黄泉国":["天地の始まり","黄泉国",[]],"topic:禊":["天地の始まり","禊",["みそぎ"]],"topic:誓約":["神話の場面","誓約（うけい）",[]],"n.myth:天岩戸":["神話の場面","天岩戸",["天の岩戸","岩戸開き"]],"n.myth:八岐大蛇":["神話の場面","八岐大蛇",["ヤマタノオロチ"]],"n.myth:国造り":["神話の場面","国造り",["国づくり"]],"n.myth:国譲り":["神話の場面","国譲り",[]],"n.myth:天孫降臨":["神話の場面","天孫降臨",[]],"topic:火中の誕生":["神話の場面","火中の誕生",[]],"topic:海幸山幸":["神話の場面","海幸山幸",[]],"topic:出雲の神話":["各地の神話・伝承","出雲の神話",["出雲神話"]],"topic:日向神話":["各地の神話・伝承","日向神話",[]],"topic:吉備の伝承":["各地の神話・伝承","吉備の伝承",[]],"topic:倭建の物語":["各地の神話・伝承","ヤマトタケルの物語",["日本武尊","倭建命"]],"topic:英雄伝承":["各地の神話・伝承","英雄伝承",[]],"topic:皇室の伝承":["各地の神話・伝承","皇室の伝承",[]],"topic:天孫":["神話に登場する神々","天孫",[]],"topic:住吉三神":["神話に登場する神々","住吉三神",[]],"topic:宗像三女神":["神話に登場する神々","宗像三女神",[]],"topic:山津見":["神話に登場する神々","山津見",[]],"topic:大年神の系譜":["神話に登場する神々","大年神の系譜",[]],"topic:年神":["神話に登場する神々","年神",[]],"topic:古代の人物":["歴史・人物","古代の人物",[]],"topic:源平の歴史":["歴史・人物","源平の歴史",[]],"topic:江戸時代":["歴史・人物","江戸時代",[]],"topic:歴史人物":["歴史・人物","歴史上の人物",[]],"n.people:武将":["歴史・人物","武将",[]],"n.people:学者":["歴史・人物","学者",[]],"n.people:文化人":["歴史・人物","文化人",[]],"topic:工匠":["歴史・人物","工匠",[]],"topic:氏族の祖神":["祖先・氏族","氏族の祖神",[]],"topic:祖先・家系":["祖先・氏族","祖先・家系",[]],"topic:祖神・系譜":["祖先・氏族","祖神・系譜",[]],"topic:祖霊信仰":["祖先・氏族","祖霊信仰",[]],"topic:祭祀":["祭祀・慰霊","祭祀",[]],"topic:神仏習合":["祭祀・慰霊","神仏習合",[]],"topic:仏教の尊名":["祭祀・慰霊","仏教の尊名",[]],"topic:慰霊":["祭祀・慰霊","慰霊",[]],"topic:戦没者の慰霊":["祭祀・慰霊","戦没者の慰霊",[]],"n.messenger:八咫烏":["神使・動物","八咫烏",["やたがらす"]],"n.messenger:狐":["神使・動物","狐",[]],"n.messenger:鹿":["神使・動物","鹿",[]],"n.messenger:鳩":["神使・動物","鳩",[]],"n.sky:太陽":["空・天候","太陽",[]],"n.sky:月":["空・天候","月",[]],"n.sky:星":["空・天候","星",[]],"n.weather:気象":["空・天候","気象",[]],"n.weather:雨":["空・天候","雨",[]],"n.weather:風":["空・天候","風",[]],"n.weather:雷":["空・天候","雷",[]],"n.land:山":["山・大地","山",[]],"n.land:岩":["山・大地","岩",[]],"n.land:火山":["山・大地","火山",[]],"n.land:火":["山・大地","火",[]],"topic:土":["山・大地","土",[]],"n.land:土地":["山・大地","土地",[]],"n.water:海":["海・川・水","海",[]],"n.water:川":["海・川・水","川",[]],"n.water:湖":["海・川・水","湖",[]],"n.water:滝":["海・川・水","滝",[]],"n.water:泉":["海・川・水","泉",[]],"n.water:水":["海・川・水","水",[]],"topic:河口":["海・川・水","河口",[]],"topic:水の分配":["海・川・水","水の分配",[]],"topic:水戸の神":["海・川・水","水戸の神とのゆかり",["港"]],"n.woods:森":["植物・食物","森",[]],"n.woods:樹木":["植物・食物","樹木",[]],"n.woods:花":["植物・食物","花",[]],"topic:穀物":["植物・食物","穀物",[]],"topic:食物":["植物・食物","食物",[]],"topic:鏡":["道具・境界","鏡",[]],"topic:境界":["道具・境界","境界",[]],"topic:門の守護":["道具・境界","門の守護",[]],"topic:古事記":["神名・称号","古事記の神名",[]],"topic:神々の総称":["神名・称号","神々の総称",[]],"nameform:ancienttitle":["神名・称号","古代由来の称号",[]],"nameform:official":["神名・称号","官職・通称の歴史",[]],"nameform:spring":["神名・称号","温泉・出湯にちなむ神名",[]],"nameform:royal":["神名・称号","皇室の歴史",[]],"nameform:historical":["神名・称号","藩主の歴史",[]]}
+const combine={"topic:龍神信仰":["sys.dragon","龍神信仰"],"topic:諏訪信仰":["n.faith:諏訪","諏訪信仰"],"topic:別天つ神":["sys.first","別天つ神"],"topic:神世七代":["sys.ages","神世七代"],"topic:道祖神信仰":["sys.road","道祖神信仰"],"n.local:産土神":["sys.birth","産土神"],"n.local:土地神":["sys.owner","土地神"],"topic:白山信仰":["sys.hakusan","白山信仰"],"topic:浅間信仰":["sys.sengen","浅間信仰"],"topic:阿蘇信仰":["sys.aso","阿蘇信仰"],"topic:御嶽信仰":["sys.ontake","御嶽信仰"],"topic:恵比須信仰":["sys.ebisu","恵比須信仰"],"topic:愛宕信仰":["sys.atago","愛宕信仰"],"topic:秋葉信仰":["sys.akiba","秋葉信仰"],"topic:金毘羅信仰":["sys.konpira","金毘羅信仰"],"topic:鹿島信仰":["sys.kashima","鹿島信仰"]}
+const menus=[],activeTags=new Set
+function organize(c,d){
+ const catalog=JSON.parse(JSON.stringify(c))
+ const linked=new Set(d.relations.map(r=>r[1]))
+ const members=new Map
+ for(const [g,k] of d.edges)if(linked.has(g)&&G.has(g)){
+  if(!members.has(k))members.set(k,[])
+  members.get(k).push(g)
+ }
+ for(const [key,[id,name]] of Object.entries(combine)){
+  let s=catalog.systems.find(t=>t.id===id)
+  if(!s && members.has(key)){
+   s={id,label:name.replace(/信仰$/,''),section:'信仰',aliases:[],members:[]}
+   catalog.systems.push(s)
+  }
+  if(s){
+   s.aliases=unique([...s.aliases,name,...(id==='sys.ebisu'?['恵比寿','えびす']:id==='sys.konpira'?['金刀比羅','こんぴら']:[])])
+   s.members=unique([...s.members,...(members.get(key)||[])])
+  }
+ }
+ useCatalog(catalog)
+ for(const [key,[section,label,aliases]] of Object.entries(menuSpec)){
+  const t=T.get(key)
+  if(!t||!members.has(key))continue
+  Object.assign(t,{section,aliases:unique([t.label,...aliases]),label})
+  activeTags.add(key)
+ }
+ for(const axis of axes.slice(0,3))menus.push(Object.keys(menuSpec).filter(k=>activeTags.has(k)&&T.get(k).axis===axis).map(k=>T.get(k)))
+ menus.push(systems.filter(t=>catalog.systems.find(s=>s.id===t.tag_id).members.some(g=>linked.has(g))))
+ for(const [id,key] of d.edges)if((activeTags.has(key)||combine[key])&&G.has(id))G.get(id).tags.push(key)
+}
+function categoryMenu(opt){
+ return '<div class="sysmenu">'+join(unique(opt.map(t=>t.section)),name=>section(name,chips('mid',opt.filter(t=>t.section===name).map(t=>t.tag_id))))+'</div>'
 }
 function systemMatches(g,q){
  let key=systemWords.get(q)
@@ -126,14 +162,13 @@ async function start(){
  tax=d.tags.map(([axis,tag_id,label])=>({axis,tag_id,label})).filter(t=>axes.includes(t.axis))
  tax.forEach(t=>T.set(t.tag_id,t))
  const current=await updating
- useCatalog(validCatalog(current)?current:JSON.parse($('catalog').textContent))
- for(let [id,key] of d.edges)if(T.has(key)&&!/^n\.(royal|faith):/.test(key))G.get(id)?.tags.push(key)
+ organize(validCatalog(current)?current:JSON.parse($('catalog').textContent),d)
  for(let [id,n,r,p,a,m,y,x,lat,lon,status] of d.sites)S.set(id,{id,n:clean(n),r:clean(r),p,a:clean(m)||clean(a),address:norm([p,a,m].join('|')),y:lat??y,x:lon??x,verified:status==='承認済み'&&lat!=null&&lon!=null,gods:[],eligible:[]})
  for(let [sid,id,review] of d.relations){
  let g=G.get(id),s=S.get(sid);if(!g||!s)continue
  g.sites.push(s);s.gods.push(g);if(!review)s.eligible.push(g)
  }
- for(let g of G.values())g.key=norm([g.n,g.r,...g.names,...g.a,...g.tags.map(label),...(g.systems||[]).flatMap(k=>systems.find(t=>t.tag_id===k).aliases)].join('|'))
+ for(let g of G.values())g.key=norm([g.n,g.r,...g.names,...g.a,...g.tags.flatMap(k=>{let t=T.get(k);return [t.label,t.section,...(t.aliases||[])]})].join('|'))
  refresh();render(0)
  }catch(e){$('app').textContent='起動できませんでした。'+e.message;console.error(e)}
 }
@@ -169,8 +204,8 @@ function godInfo(g){
 }
 const findFields=()=>field('word','神名・読み方・異名・関心から探す')+field('area','住所・地名（例　高崎市）')
 function find(st){
- let i=st.axis||0,opt=i===3?systems:tax.filter(t=>t.axis===axes[i])
- return heading('神さまを探す','search',KC.red)+findFields()+panel(title('あなたの関心から探す')+tabs('axis',axes.map(x=>x.replace('暮らし','生活')))+(i===3?systemMenu():'<div class="slim">'+chips('mid',opt.map(t=>t.tag_id))+'</div>'))+dock('search','神さまを探す')
+ let i=st.axis||0,opt=menus[i]
+ return heading('神さまを探す','search',KC.red)+findFields()+panel(title('あなたの関心から探す')+tabs('axis',axes.map(x=>x.replace('暮らし','生活')))+sub('複数選択可。選んだ項目のいずれかに当てはまる神さまを探します。')+categoryMenu(opt))+dock('search','神さまを探す')
 }
 const empty=()=>panel('条件に合う候補がありません。'+sub('地域や選択した条件を変えてお試しください。')+b('clear','','条件をクリア','link'))
 function regionMenu(sites){
@@ -185,7 +220,7 @@ function results(st){
  let sites=g.sites.filter(s=>area(s,f))
  if(sites.length)list.push({g,sites})
  }
- return heading('神さまを探す','search',KC.red)+findFields()+b('edit','','分類を選び直す','link')+title(systemWords.has(q)||f.mid?.some(x=>systems.some(t=>t.tag_id===x))||f.ties?.some(x=>systems.some(t=>t.tag_id===x))?'神名 '+num(list.length)+'件　神社 '+num(new Set(list.flatMap(x=>x.sites.map(s=>s.id))).size)+'社':num(list.length)+'柱の神さま')+(list.length?batch(list,({g,sites})=>panel(godInfo(g)+systemBadges(g)+section('ゆかりのあること',chips('ties',g.tags.filter(k=>!g.systems?.includes(k))))+regionMenu(g.sites)+primary('places',g.id,'会える神社を探す（'+num(sites.length)+'社）'))):empty())+dock('search','この条件で再検索')
+ return heading('神さまを探す','search',KC.red)+findFields()+b('edit','','分類を選び直す','link')+title(systemWords.has(q)||f.mid?.some(x=>systems.some(t=>t.tag_id===x))||f.ties?.some(x=>systems.some(t=>t.tag_id===x))?'神名 '+num(list.length)+'件　神社 '+num(new Set(list.flatMap(x=>x.sites.map(s=>s.id))).size)+'社':num(list.length)+'柱の神さま')+(list.length?batch(list,({g,sites})=>panel(godInfo(g)+systemBadges(g)+section('ゆかりのあること',chips('ties',g.tags.filter(k=>activeTags.has(k))))+regionMenu(g.sites)+primary('places',g.id,'会える神社を探す（'+num(sites.length)+'社）'))):empty())+dock('search','この条件で再検索')
 }
 const mapName=s=>[s.n,s.a].filter(Boolean).join(' ')
 const link=(url,text)=>'<a class="link" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+text+' ↗</a>'
@@ -258,7 +293,7 @@ function favorites(){
 }
 function gauges(rows,g=null){
  return join(axes.slice(0,3),(axis,i)=>{
- let tags=tax.filter(t=>t.axis===axis&&(g?g.tags.includes(t.tag_id):true))
+ let tags=tax.filter(t=>(activeTags.has(t.tag_id)||rows.some(p=>p.tags?.some(x=>x.tag_id===t.tag_id)))&&t.axis===axis&&(g?g.tags.includes(t.tag_id):true))
  if(!tags.length)return ''
  let x=pointsFor(rows,axis)
  return '<details class="kcaxis" '+(g?'open':'')+'><summary><div class="kcaxishead">'+row(esc(axis.replace('暮らし','生活')),num(x)+' pt')+bar(x,2000,colors[i])+'</div></summary><div class="kcsub">'+join(tags,t=>{
@@ -269,7 +304,7 @@ function gauges(rows,g=null){
 function profile(st){
  let g=G.get(st.id),vs=godVisits(g.id),ss=visited(g.id),rows=allPoints().filter(p=>p.id===g.id)
  let years=unique(vs.map(v=>v.year)).reverse()
- return panel(godInfo(g)+sub(g.tags.map(label).join('・'))+sub(vs.length?'初めての参拝　'+vs[0].day:'')+two(metric('参拝した神社',ss.length,'社'),metric('参拝回数',vs.length,'回'))+primary('places',g.id,'会える神社を探す'))+panel(title('ご利益ポイント　'+num(pts(rows))+' pt')+gauges(rows,g)+section('ご利益満願',join(years,y=>sub(y+'年　'+fulfillment(y).filter(p=>p.id===g.id).length+'件'))))+(ss.length?title('参拝した神社')+batch(ss,s=>shrineCard(s,g.id)):'')+(fav(g.id)?b('heart',g.id,'推し神さまから外す','secondary wide'):'')
+ return panel(godInfo(g)+sub(g.tags.filter(k=>!combine[k]).map(label).join('・'))+sub(vs.length?'初めての参拝　'+vs[0].day:'')+two(metric('参拝した神社',ss.length,'社'),metric('参拝回数',vs.length,'回'))+primary('places',g.id,'会える神社を探す'))+panel(title('ご利益ポイント　'+num(pts(rows))+' pt')+gauges(rows,g)+section('ご利益満願',join(years,y=>sub(y+'年　'+fulfillment(y).filter(p=>p.id===g.id).length+'件'))))+(ss.length?title('参拝した神社')+batch(ss,s=>shrineCard(s,g.id)):'')+(fav(g.id)?b('heart',g.id,'推し神さまから外す','secondary wide'):'')
 }
 function home(st){
  let rows=allPoints(),fr=rows.filter(p=>fav(p.id)),r=st.scope?fr:rows
@@ -395,7 +430,8 @@ async function act(act,id,page){
  case 'month':st.month=st.month===id?'':id;st.day='';break
  case 'day':st.day=st.day===id?'':id;break
  case 'more':st.limit=(st.limit||15)+15;break
- case 'axis':case 'tab':case 'order':case 'filter':case 'scope':st[act]=+id;st.limit=15;break
+ case 'axis':st.axis=+id;return render(0)
+ case 'tab':case 'order':case 'filter':case 'scope':st[act]=+id;st.limit=15;break
  case 'mid':case 'ties':case 'regions':case 'route':
  if(act==='route'&&st.route?.length>=4&&!st.route.includes(id)){alert('経路は4社まで選べます。');break}
  st[act]=toggle(st[act],id);break
