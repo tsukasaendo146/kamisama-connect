@@ -336,24 +336,29 @@ function indexShrines(){
  for(const items of [...menus.slice(0,3),fourth])siteMenus.push(items.filter(t=>siteKeys.has(t.tag_id)))
  for(let i=0;i<3;i++)menus[i]=menus[i].filter(t=>deityKeys.has(t.tag_id))
 }
-function shrineEvidence(s,detail=false){
- const selected=detail?s.direct:(state.mid||[]).filter(k=>s.keys.includes(k))
+function shrineFacts(s,selected,detail){
+ // Return only text pairs. Shrine attributes cannot supply HTML or destinations.
+ const facts=[]
  const info=localInfo[s.id]||[],prayers=selected.filter(k=>info.includes(k))
- let out=section('この神社の祈願・ゆかり',esc(prayers.map(label).join('・')))
+ if(prayers.length)facts.push(['この神社の祈願・ゆかり',prayers.map(label).join('・')])
  const other=selected.filter(k=>s.direct.includes(k)&&!info.includes(k))
  for(const name of unique(other.map(k=>T.get(k).section))){
   if(name==='同名の神社'){
    const t=T.get(s.same)
-   out+=sub('同名の神社　全国'+t.places+'都道府県・'+num(t.count)+'社')
+   facts.push(['','同名の神社　全国'+t.places+'都道府県・'+num(t.count)+'社'])
    continue
   }
   if(detail&&name==='社名の末尾')continue
-  out+=sub(name+'　'+other.filter(k=>T.get(k).section===name).map(label).join('・'))
+  facts.push(['',name+'　'+other.filter(k=>T.get(k).section===name).map(label).join('・')])
  }
  for(const k of selected.filter(k=>!s.direct.includes(k))){
-  out+=sub('祭神のゆかり　'+label(k)+'（'+unique(s.eligible.filter(g=>g.tags.includes(k)).map(g=>g.n)).join('・')+'）')
+  facts.push(['','祭神のゆかり　'+label(k)+'（'+unique(s.eligible.filter(g=>g.tags.includes(k)).map(g=>g.n)).join('・')+'）'])
  }
- return out
+ return facts
+}
+function shrineEvidence(s,detail=false){
+ const selected=detail?s.direct:(state.mid||[]).filter(k=>s.keys.includes(k))
+ return join(shrineFacts(s,selected,detail),([heading,text])=>heading?section(esc(heading),esc(text)):sub(text))
 }
 function exploreForm(st){
  const opts=siteMenus[st.siteAxis],open=!!opts
@@ -373,8 +378,8 @@ function results(st){
  return heading('神さまを探す','search',KC.red)+findFields()+b('edit','','分類を選び直す','link')+(list.length?title(systemWords.has(q)||f.mid?.some(x=>systems.some(t=>t.tag_id===x))||f.ties?.some(x=>systems.some(t=>t.tag_id===x))?'神名 '+num(list.length)+'件　神社 '+num(new Set(list.flatMap(x=>x.sites.map(s=>s.id))).size)+'社':'神名 '+num(list.length)+'件')+batch(list,({g,sites})=>panel(godInfo(g)+systemBadges(g)+section('ゆかりのあること',chips('ties',g.tags.filter(k=>activeTags.has(k))))+regionMenu(g.sites)+primary('places',g.id,'会える神社を探す（'+num(sites.length)+'社）'))):empty())+dock('search','この条件で再検索')
 }
 const mapName=s=>[s.n,s.a].filter(Boolean).join(' ')
-const link=(url,text)=>'<a class="link" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+text+' ↗</a>'
-const maps=s=>link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapName(s)),'Google マップで見る')
+const mapLink=(url,text)=>/^https:\/\/www\.google\.com\/maps\/(search|dir)\//.test(url)?'<a class="link" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(text)+' ↗</a>':''
+const maps=s=>mapLink('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapName(s)),'Google マップで見る')
 const bookmark=s=>b('save',s.id,saved.has(s.id)?'✓ 神社巡りに保存済み':'＋ 神社巡りに保存','link')
 function progress(s,id){
  let list=(bySite.get(s.id)||[]).filter(v=>!id||v.gods.some(g=>g.id===id)),n=list.filter(v=>v.year===currentYear()).length
@@ -407,7 +412,7 @@ function shrines(st){
  if(near){list.sort((a,b)=>distance.get(a.id)-distance.get(b.id));h+=sub('現在地から25 km以内・概算の直線距離順')}
  h+=sub(num(list.length)+'社')+(list.length?batch(list,s=>shrineCard(s,g?.id,distance.get(s.id))):empty())
  if(trip){let stops=(st.route||[]).map(k=>S.get(k)).filter(s=>s&&saved.has(s.id)),names=stops.map(mapName)
- h+='<div class="dock">'+sub('選択順に最大4社　'+stops.map(s=>s.n).join(' → '))+(names.length?link('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(names.pop())+(names.length?'&waypoints='+encodeURIComponent(names.join('|')):''),'Google マップで経路を見る'):'')+'</div>'}
+ h+='<div class="dock">'+sub('選択順に最大4社　'+stops.map(s=>s.n).join(' → '))+(names.length?mapLink('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(names.pop())+(names.length?'&waypoints='+encodeURIComponent(names.join('|')):''),'Google マップで経路を見る'):'')+'</div>'}
  return h
 }
 function shrine(st){
