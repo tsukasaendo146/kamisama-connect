@@ -35,7 +35,7 @@ header{padding-inline:max(10px,calc((100vw - 600px)/2))}
 .sysmenu button.chip{max-width:100%;min-height:44px;line-height:1.45;white-space:normal}
 .grid button[data-act=axis]{min-height:44px;line-break:strict;text-wrap:balance}
 .sysmenu button.chip[aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:white}
-</style></head><body><header id="top"></header><main id="app">神さまコネクトを開いています…</main><script>'use strict';
+button.primary[data-act=visit]:disabled{background:#e3e1dc;border-color:#e3e1dc;color:#625f59;opacity:1;cursor:default}</style></head><body><header id="top"></header><main id="app">神さまコネクトを開いています…</main><script>'use strict';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,''),num=v=>Number(v||0).toLocaleString('ja-JP');
 const groups=['仕事・趣味・暮らし','願い・ご利益','神話・歴史・自然','同じ神社の祭神を通じた接点'];let state={page:'home'},stack=[],seq=0;
 const b=(act,id,label,cl='secondary')=>`<button class="${cl}" data-act="${act}" data-id="${esc(id)}">${esc(label)}</button>`;
@@ -163,7 +163,7 @@ async function start(){
  tax.forEach(t=>T.set(t.tag_id,t))
  const current=await updating
  organize(validCatalog(current)?current:JSON.parse($('catalog').textContent),d)
- for(let [id,n,r,p,a,m,y,x,lat,lon,status] of d.sites)S.set(id,{id,n:clean(n),r:clean(r),p,a:clean(m)||clean(a),address:norm([p,a,m].join('|')),y:lat??y,x:lon??x,verified:status==='承認済み'&&lat!=null&&lon!=null,gods:[],eligible:[]})
+ for(let [id,n,r,p,a,m,y,x,lat,lon,status] of d.sites)S.set(id,{id,n:clean(n),r:clean(r),p,a:(clean(m)||clean(a)).replace('渋谷区代-木神園町','渋谷区代々木神園町'),address:norm([p,a,m].join('|')),y:lat??y,x:lon??x,gods:[],eligible:[]})
  for(let [sid,id,review] of d.relations){
  let g=G.get(id),s=S.get(sid);if(!g||!s)continue
  g.sites.push(s);s.gods.push(g);if(!review)s.eligible.push(g)
@@ -259,7 +259,7 @@ function shrines(st){
 }
 function shrine(st){
  let s=S.get(st.id),vs=bySite.get(s.id)||[],done=vs.some(v=>v.day===dayJST())
- return heading(s.n,'shrine')+panel(sub(s.r)+sub(s.a)+row(maps(s),bookmark(s))+progress(s)+section('祀られている神さま',join(s.gods,g=>godRow(g)))+'<button class="primary" data-act="visit" '+(done||!s.verified||st.busy?'disabled':'')+'>'+(done?'本日参拝済み':st.busy?'現在地を確認中…':'参拝しました')+'</button>'+(!done&&!s.verified?sub('この神社は位置情報が未確認のため、GPSで参拝を記録できません。'):'')+section('参拝記録',join(vs.slice().reverse(),v=>sub(v.day))))
+ return heading(s.n,'shrine')+panel(sub(s.r)+sub(s.a)+row(maps(s),bookmark(s))+progress(s)+section('祀られている神さま',join(s.gods,g=>godRow(g)))+'<button class="primary" data-act="visit" '+('disabled')+'>'+(done?'本日参拝済み':st.busy?'現在地を確認中…':'参拝しました')+'</button>'+(done?'':'<div id="visitNote" class="sub" aria-live="polite"></div>')+section('参拝記録',join(vs.slice().reverse(),v=>sub(v.day))))
 }
 const godVisits=id=>seen.get(id)||[]
 const visited=id=>unique(godVisits(id).map(v=>v.shrineId)).map(k=>S.get(k)).filter(Boolean)
@@ -337,12 +337,12 @@ const guide={
 '神さまを探す｜関心のある項目を複数選べます。住所だけ、神名だけでも探せます。結果の「ゆかりのあること」と「会える地域」でさらに絞り込めます。',
 '神社探訪｜神社名や住所で検索できます。現在地周辺は位置情報を許可すると、参考地点を含めて近い順に表示します。',
 '神社巡り｜訪れたい神社を保存し、最大4社を選ぶと、選んだ順にGoogle マップで経路を開けます。',
-'参拝記録｜位置が確認された神社では、現地で「参拝しました」を押します。位置精度50m以内、神社から300m以内で、同じ神社は日本時間で1日1回記録できます。',
+'参拝記録｜神社の町名・丁目などのエリアに入ると「参拝しました」に色がつきます。参拝後に押してください。同じ神社は日本時間で1日1回記録できます。',
 '神さま図鑑と推し神さま｜参拝を記録すると、確認済みの祭神が図鑑に加わります。♡ から10柱まで登録でき、登録前の記録も反映します。',
 'ポイントと満願｜参拝1回で神社ポイントが1pt増えます。同じ神社で神さまごとに年3回まで各10pt、3回で満願です。複数の分類に表示されても合計は1回です。',
 '機種変更｜設定でバックアップを保存し、新しい端末にファイルを移して復元してください。'],
 '神さまコネクトについて':['八百万の神さまとの縁を広げる｜全国の神社を訪ね、日本各地に伝わる神さまや文化に親しむためのアプリです。','神さまと神社の情報｜神社の由緒や公開資料などをもとに整理しています。神名の表記や伝承、ご利益は地域や神社によって異なります。'],
-'プライバシーポリシー':['利用登録｜氏名やメールアドレスの登録は不要です。','位置情報｜許可された場合に現在地周辺の検索と参拝確認に使います。取得した座標は保存しません。','端末内の記録｜参拝、推し神さま、神社巡りの記録はブラウザ内に保存し、運営者のサーバーには送信しません。','バックアップ｜履歴を含むファイルはご自身で保管してください。','外部サービス｜Google マップを開くと、選んだ神社名や住所がGoogleに送られます。以後は同社の方針が適用されます。','アクセス記録｜ウェブ配信時に配信事業者がIPアドレス、アクセス日時、ブラウザ情報等を記録する場合があります。','変更｜変更内容は本画面でお知らせします。'],
+'プライバシーポリシー':['利用登録｜氏名やメールアドレスの登録は不要です。','位置情報｜許可された場合に現在地周辺の検索と参拝確認に使います。現在地は端末内で照合し、座標を保存・送信しません。神社の都道府県別に境界データをGitHub Pagesから取得します。出典は総務省統計局「平成27年国勢調査」小地域データ（e-Stat、frogcat/japan-small-area加工）です。','端末内の記録｜参拝、推し神さま、神社巡りの記録はブラウザ内に保存し、運営者のサーバーには送信しません。','バックアップ｜履歴を含むファイルはご自身で保管してください。','外部サービス｜Google マップを開くと、選んだ神社名や住所がGoogleに送られます。以後は同社の方針が適用されます。','アクセス記録｜ウェブ配信時に配信事業者がIPアドレス、アクセス日時、ブラウザ情報等を記録する場合があります。','変更｜変更内容は本画面でお知らせします。'],
 '利用規約':['目的｜神さまと神社の情報の閲覧、参拝の記録にご利用ください。','料金｜利用は無料です。通信費は利用者の負担です。','参拝｜各神社の案内や作法を守り、立入禁止区域への進入や無断撮影はお控えください。','掲載情報｜掲載内容は随時更新されます。参拝時は現地の案内を優先してください。','ポイント｜参拝の記録であり、金銭的価値はなく、ご利益を保証しません。','記録｜端末の変更やデータ削除に備えてバックアップを保管してください。','禁止事項｜違法行為、権利侵害、運営を妨げる行為を禁じます。','知的財産｜文章、画像等の権利は各権利者に帰属します。','外部サービス｜各提供元の規約に従ってください。','変更・停止｜保守などのため内容を変更し、提供を停止する場合があります。','責任｜運営者は法令で認められる範囲で責任を負います。','規約の変更｜変更の内容と適用時期は本画面に掲載します。','準拠法｜日本法を適用します。']}
 function settings(st){
  if(st.id)return title(st.id)+panel(join(guide[st.id],s=>{let [k,v]=s.split('｜');return section(k,'<p>'+v+'</p>')})+sub('開発・運営　遠藤 司'))
@@ -389,19 +389,121 @@ function locate(){
  navigator.geolocation.getCurrentPosition(resolve,fail,{enableHighAccuracy:true,maximumAge:0,timeout:15000})
  })
 }
-async function record(st){
- let s=S.get(st.id)
- if(st.busy||!s.verified)return
- st.busy=true;render()
+// 町丁・字の範囲は端末内で照合する。取得するファイルは神社の都道府県で決まる。
+const prefectures='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ')
+function areaKey(x){
+ return x.normalize('NFKC').replace(/[\s/]/g,'').replace(/[‐‑−ー－―]/g,'-').replace(/大字/g,'').replace(/ヶ/g,'ケ')
+ .replace(/([一二三四五六七八九十]+)丁目/g,(_,n)=>{
+ const digit=k=>'〇一二三四五六七八九'.indexOf(k)
+ const [a,b]=n.split('十')
+ return (b===undefined?digit(a):(a?digit(a):1)*10+(b?digit(b):0))+'丁目'
+ })
+}
+function polygonsFor(features,s){
+ const addr=areaKey(s.a), list=[]
+ let longest=0
+ for(const {properties:p,geometry:g} of features){
+ if(!g||!p?.label||!p.fullname?.startsWith(s.p+'/'))continue
+ let name=areaKey(p.fullname)
+ if(!name.endsWith(areaKey(p.label)))continue
+ let stem=name.replace(/(\d+)丁目$/,'$1')
+ if(!addr.startsWith(stem))continue
+ let rest=addr.slice(stem.length)
+ if(name!==stem){
+ if(!/^(丁目|-|番|$)/.test(rest))continue
+ }else if(!/^(?:$|\d|字|番地|無番地|地先|[甲乙丙丁]-?\d|-)/.test(rest))continue
+ if(stem.length<longest)continue
+ if(stem.length>longest){list.length=0;longest=stem.length}
+ if(g.type==='Polygon')list.push(g.coordinates)
+ if(g.type==='MultiPolygon')list.push(...g.coordinates)
+ }
+ return list
+}
+function inRing(r,x,y){
+ let inside=false
+ for(let i=0,j=r.length-1;i<r.length;j=i++){
+ const [a,b]=r[i],[c,d]=r[j]
+ if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside
+ }
+ return inside
+}
+function inArea(polys,x,y){
+ return polys.some(([outer,...holes])=>inRing(outer,x,y)&&!holes.some(r=>inRing(r,x,y)))
+}
+let boundaryCache,gate
+async function areas(s){
+ const code=prefectures.indexOf(s.p)+1
+ if(!code||!s.a)return []
+ if(boundaryCache?.code!==code){
+ const task=(async()=>{
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000)
  try{
- let {coords:c,timestamp}=await locate()
- if(state!==st)return
- if(![c.latitude,c.longitude,c.accuracy,timestamp].every(Number.isFinite)||Date.now()-timestamp>60000||c.accuracy>50||distanceM(c.latitude,c.longitude,s.y,s.x)>300)throw Error('神社から300m以内で、測位精度が50m以内のときに記録できます。')
+ const res=await fetch('https://frogcat.github.io/japan-small-area/'+String(code).padStart(2,'0')+'.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+ if(!res.ok)throw Error()
+ const {features}=await res.json()
+ if(!Array.isArray(features))throw Error()
+ return features
+ }finally{clearTimeout(timer)}
+ })()
+ boundaryCache={code,task}
+ task.catch(()=>{if(boundaryCache?.task===task)boundaryCache=null})
+ }
+ return polygonsFor(await boundaryCache.task,s)
+}
+function stopGate(){
+ const old=gate
+ gate=null
+ if(old?.watch!=null)navigator.geolocation.clearWatch(old.watch)
+ clearTimeout(old?.timer)
+}
+function allowed(g){
+ return !!g&&gate===g&&state===g.st&&!document.hidden&&g.day===dayJST()&&g.until>Date.now()
+}
+async function attachGate(){
+ stopGate()
+ const st=state,btn=document.querySelector('[data-act="visit"]')
+ if(btn)btn.disabled=true
+ if(st.page!=='shrine'||!btn||document.hidden||st.busy||!$('visitNote'))return
+ const g=gate={st,day:dayJST(),until:0}
+ function paint(msg='',retry=false){
+ if(g!==gate)return
+ btn.disabled=!allowed(g)
+ $('visitNote').innerHTML=esc(msg)+(retry?' '+b('retryArea','','再確認','link'):'')
+ }
+ function rejectFix(e){
+ if(g!==gate)return
+ g.until=0
+ paint(e?.code===1?'ブラウザで位置情報を許可してください。':'現在地を取得できませんでした。',true)
+ }
+ paint('参拝エリアを確認中…')
+ let polys
+ try{polys=await areas(S.get(st.id))}catch{return paint('エリアを読み込めませんでした。',true)}
+ if(g!==gate)return
+ if(!polys.length)return paint('登録住所に対応する町名・丁目が見つかりません。')
+ if(!navigator.geolocation)return rejectFix()
+ function check({coords:c,timestamp}){
+ if(g!==gate)return
+ clearTimeout(g.timer)
+ if(![timestamp,c.latitude,c.longitude].every(Number.isFinite)||timestamp<Date.now()-60000||timestamp>Date.now()+5000)return rejectFix()
+ g.until=inArea(polys,c.longitude,c.latitude)?timestamp+60000:0
+ paint()
+ g.timer=setTimeout(()=>{if(gate===g)attachGate()},Math.max(1,timestamp+60000-Date.now()))
+ }
+ g.watch=navigator.geolocation.watchPosition(check,rejectFix,{enableHighAccuracy:true,maximumAge:0,timeout:20000})
+}
+document.addEventListener('visibilitychange',attachGate)
+window.addEventListener('pagehide',stopGate)
+window.addEventListener('pageshow',e=>{if(e.persisted)attachGate()})
+async function record(st){
+ if(st.busy||!allowed(gate)||gate.st!==st)return
+ let s=S.get(st.id)
+ st.busy=true;stopGate()
+ try{
  let day=dayJST(),year=currentYear()
  editPersonal(p=>{
  if(p.visits.some(v=>v.day===day&&v.shrineId===s.id))return
  let gods=unique(s.eligible).map(g=>({id:g.id,name:g.n,points:godCount(g.id,s.id,year)<3?10:0,tags:g.tags.filter(k=>!k.startsWith("sys.")).map(id=>T.get(id))}))
- p.visits.push({id:kcUUID(),day,year,shrineId:s.id,shrineName:s.n,prefecture:s.p,gods,verificationMethod:'coordinate'})
+ p.visits.push({id:kcUUID(),day,year,shrineId:s.id,shrineName:s.n,prefecture:s.p,gods,verificationMethod:'address'})
  });refresh()
  }finally{st.busy=false;if(state===st)render()}
 }
@@ -411,6 +513,7 @@ function render(y=scrollY){
  $('top').innerHTML=(stack.length?b('back','','‹ 戻る','text'):'<span></span>')+b('home','','神さまコネクト','text')+(stack.length?b('home','','ホーム','text'):'<button data-act="settings" aria-label="設定" style="font-size:23px">⚙</button>')
  $('app').style.setProperty('--tone',['find','results'].includes(st.page)?KC.red:['profile','favorites'].includes(st.page)?'#994e67':['book','group'].includes(st.page)?'#88692f':'#537465')
  $('app').innerHTML=(personalError?sub(personalError):'')+views[st.page](st)
+ attachGate()
  scrollTo(0,y)
 }
 function push(page,extra={}){state.y=scrollY;state.open=[...document.querySelectorAll('details')].map(el=>el.open);state.slim=document.querySelector('.slim')?.scrollTop;stack.push(state);state={page,...extra};render(0)}
@@ -452,6 +555,7 @@ async function act(act,id,page){
  case 'save':
  editPersonal(p=>p.saved=toggle(p.saved,id));refresh()
  for(let s of [...stack,state])if(s.route)s.route=s.route.filter(k=>saved.has(k));break
+ case 'retryArea':return attachGate()
  case 'visit':return record(st)
  case 'backup':return backup()
  case 'restore':return $('file').click()
