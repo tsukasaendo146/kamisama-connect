@@ -2,7 +2,7 @@
 'use strict';const status=document.getElementById('status');let next=0;const pending=new Map();let w;
 function fail(m){status.textContent=m;document.querySelector('#local').hidden=false;}
 try{
- function launch(file){if(w)w.terminate();for(const f of pending.values())f.reject(Error('全国データを再読み込みします'));pending.clear();document.querySelector('#local').hidden=true;status.textContent='全国版を起動しています';w=new Worker(new URL('full-worker.js?v=60',location.href));
+ function launch(file){if(w)w.terminate();for(const f of pending.values())f.reject(Error('全国データを再読み込みします'));pending.clear();document.querySelector('#local').hidden=true;status.textContent='全国版を起動しています';w=new Worker(new URL('full-worker.js?v=61',location.href));
  w.onerror=e=>fail('全国データを起動できません。'+(e.message||''));
  window.kcQuery=(key,args)=>new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});w.postMessage({type:'query',id,key,args});});
  w.onmessage=e=>{const p=e.data;
