@@ -19,6 +19,11 @@ h3{font-size:16px;margin:14px 0 5px}p{margin:7px 0;line-height:1.8}
 details>summary{cursor:pointer}a.link,button.link{color:#416854;font-size:14px;background:none;border:none;padding:7px 0;text-decoration:underline;text-underline-offset:4px}
 .list{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;color:var(--ink);text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px}
 .list small{display:block;font-weight:400}.list>span:last-child{color:#85682e;font-size:14px}
+
+.dock .route-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:6px 0 0;padding:11px 8px;border:0;border-radius:15px;background:#516f5d;color:white;text-align:center;text-decoration:none;font:inherit;font-size:15px;font-weight:600;line-height:1.5}
+.dock button.route-action:disabled{background:#e4e5e1;color:#626661;opacity:1}
+.dock a.route-action:active{background:#3f594a}
+.dock a.route-action:focus-visible{outline:2px solid #324f40;outline-offset:2px}
 .dock{position:sticky;bottom:0;background:#faf8f3f7;border-top:1px solid var(--line);padding:7px 0 max(8px,env(safe-area-inset-bottom));z-index:2}
 .dock .tags{max-height:16vh;overflow:auto} .dock .row button{padding:3px}
 .slim{max-height:32vh;overflow:auto;padding:3px}.notice{color:#973e31}button.text{white-space:normal}
@@ -488,7 +493,7 @@ function shrines(st){
  }else h+=field(g?'area':'word',g?'住所・地名':'神社名・住所・地名')+(g?regionMenu(g.sites):'')+row(b('clear','','条件をクリア','link'),b('siteSearch','','検索','on'))
  let filters=trip?['すべて','未参拝','参拝済み']:g?['すべて','未参拝','今年未満願']:['すべて','未参拝','推し神さま','今年未満願']
  h+=tabs('filter',filters)
- if(trip&&!saved.size)return h+panel('訪れたい神社を保存すると、ここに並びます。'+nav('explore','神社探訪へ'))
+ if(trip&&!saved.size)return h+panel('訪れたい神社を保存すると、ここに並びます。'+nav('explore','神社探訪へ'))+routeDock(st)
  if(!g&&!trip&&!st.run&&!near&&!st.filter)return h
  let q=norm(st.query),mode=filters[st.filter||0],list=[],distance=new Map()
  for(let s of g?g.sites:trip?[...saved].map(k=>S.get(k)).filter(Boolean):S.values()){
@@ -501,10 +506,18 @@ function shrines(st){
  }
  if(near){list.sort((a,b)=>distance.get(a.id)-distance.get(b.id));h+=sub('現在地から25 km以内・概算の直線距離順')}
  h+=sub(num(list.length)+'社')+(list.length?batch(list,s=>shrineCard(s,g?.id,distance.get(s.id))):empty())
- if(trip){let stops=(st.route||[]).map(k=>S.get(k)).filter(s=>s&&saved.has(s.id)),names=stops.map(mapName)
- h+='<div class="dock">'+sub('選択順に最大4社　'+stops.map(s=>s.n).join(' → '))+(names.length?mapLink('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(names.pop())+(names.length?'&waypoints='+encodeURIComponent(names.join('|')):''),'Google マップで経路を見る'):'')+'</div>'}
+ if(trip)h+=routeDock(st)
  return h
 }
+function routeDock(st){
+ const stops=(st.route||[]).map(k=>S.get(k)).filter(s=>s&&saved.has(s.id))
+ const names=stops.map(mapName)
+ const label='Google マップで経路を見る'
+ const url=names.length?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(names.pop())+(names.length?'&waypoints='+encodeURIComponent(names.join('|')):''):''
+ const action=url?'<a class="route-action" rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+label+'<span aria-hidden="true">↗</span></a>':'<button class="route-action" type="button" disabled>'+label+'</button>'
+ return '<div class="dock">'+sub('選択順に最大4社　'+stops.map(s=>s.n).join(' → '))+action+'</div>'
+}
+
 function shrine(st){
  let s=S.get(st.id),vs=bySite.get(s.id)||[],done=vs.some(v=>v.day===dayJST())
  return '<h1 class="kcheading">'+icon('shrine',KC.green,30)+shrineNameLink(s)+'</h1>'+panel(sub(s.r)+sub(s.a)+shrineEvidence(s,true)+row(maps(s),bookmark(s))+progress(s)+section('祀られている神さま',join(s.gods,g=>localRow(s,g)))+'<button class="primary" data-act="visit" '+('disabled')+'>'+(done?'本日参拝済み':st.busy?'現在地を確認中…':'参拝しました')+'</button>'+(done?'':'<div id="visitNote" class="sub" aria-live="polite"></div>')+section('参拝記録',join(vs.slice().reverse(),v=>sub(v.day))))
