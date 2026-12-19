@@ -44,8 +44,8 @@ button.primary[data-act=visit]:disabled{background:#e3e1dc;border-color:#e3e1dc;
 .dock.finder{max-height:none;padding-top:2px}
 .finder .chosen{max-height:12vh;overflow:auto}
 .finder .chosen .tags{max-height:none}
-.finder .roles{display:flex;align-items:center;gap:10px}
-.finder .roles .tags{display:grid;grid-template-columns:repeat(3,1fr);flex:1;gap:6px;margin:2px 0 6px;max-height:none}
+.finder .roles{width:100%}
+.finder .roles .tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px;margin:2px 0 6px;max-height:none}
 .finder .roles .chip{padding:6px 1px;min-height:40px;font-size:14px}
 .finder .roles .chip[aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:#fff}
 .finder .primary{margin:2px 0 0}
@@ -206,7 +206,7 @@ function installRoles(d){
 function roleMatch(g,s,f){
  return !f?.roles?.length||f.roles.some(k=>!!(g.roles?.[s.id]&Number(k.slice(5))))
 }
-const rolePicker=()=>'<div class="roles" role="group" aria-label="祀られ方"><small>祀られ方</small>'+chips('roles',roleTags.map(t=>t.tag_id))+'</div>'
+const rolePicker=()=>'<div class="roles" role="group" aria-label="祀られ方">'+chips('roles',roleTags.map(t=>t.tag_id))+'</div>'
 async function start(){
  const updating=catalogRequest()
  try{
