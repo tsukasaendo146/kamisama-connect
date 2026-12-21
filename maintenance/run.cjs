@@ -1,0 +1,4 @@
+const fs=require('fs'),base='public/stage62/',html=fs.readFileSync(base+(process.argv[2]||'index.html'),'utf8')
+global.window=global;global.navigator.geolocation={};global.localStorage={getItem:()=>null};global.addEventListener=()=>{};global.setInterval=()=>{};global.location={protocol:'https:',href:'http://localhost/',search:''};global.fetch=async url=>new Response(fs.readFileSync(base+url))
+global.document={querySelectorAll:()=>[],addEventListener(){},getElementById(id){if(id==="visitNote")return {};return {textContent:html.split('id="'+id+'"')[1]?.split('>')[1]?.split('<')[0]||''}}}
+eval(html.split('<main id="app">')[1].split('<script>')[1].split('</script>')[0].replace('indexShrines();refresh();render(0)','indexShrines();refresh()')+'\nstart().then(async()=>{'+fs.readFileSync(process.argv[3]||'maintenance/test.js','utf8')+'})')

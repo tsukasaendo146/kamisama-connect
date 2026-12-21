@@ -1,0 +1,38 @@
+const assert=require('node:assert/strict')
+const all=fs.readFileSync('work/rows.jsonl','utf8').trim().split('\n').map(x=>JSON.parse(x))
+const held=all.filter(x=>x[4]==='未対応')
+assert(S.size>0)
+assert.equal(S.size,all.length-held.length)
+for(const [id,,,,kind] of all)assert.equal(S.has(id),kind!=='未対応',id)
+for(const g of G.values())for(const s of g.sites)assert.equal(S.get(s.id),s)
+for(const ids of precincts.values())for(const id of ids)assert(S.has(id))
+for(const [area,query,ids] of dbEdition.required){
+ state={page:'explore',area,query,run:true}
+ const h=shrines(state)
+ for(const id of ids)assert(h.includes('data-id="'+id+'"'),query+' '+id)
+}
+const hidden=held[0]?.[0]||'99999999999'
+personal=emptyPersonal()
+personal.saved=[hidden,'691']
+personal.visits=[hidden,'691'].map(shrineId=>({id:shrineId,shrineId,shrineName:'TEST'+shrineId,day:'2026-01-01',year:2026,gods:[]}))
+refresh()
+assert.deepEqual([...saved],['691'])
+assert.deepEqual(visits.map(v=>v.shrineId),['691'])
+assert(!historyShrine(personal.visits[0]).includes('TEST'))
+assert(!shrine({id:hidden}).includes('data-act="visit"'))
+assert.equal(shrineCard({id:hidden}),'')
+assert(!bySite.has(hidden))
+const snapshot=JSON.parse(JSON.stringify(backupPayload(new Date().toISOString())))
+personal=emptyPersonal()
+personal=merge(snapshot);refresh()
+assert.deepEqual(personal.saved,[hidden,'691'])
+assert.deepEqual(personal.visits.map(v=>v.shrineId),[hidden,'691'])
+assert(!saved.has(hidden))
+console.log('PUBLIC PASS',S.size,'held',held.length,'backup restored')
+const near=nearbyCandidates(await getNearIndex(),35.2039,139.0256)
+assert(near.results.has('691'))
+for(const id of near.results.keys())assert(S.has(id))
+state={page:'trip'}
+const trip=shrines(state)
+assert(trip.includes('data-id="691"')&&!trip.includes('data-id="'+hidden+'"'))
+console.log('Nearby and itinerary passed')
