@@ -54,3 +54,26 @@ assert(!shrine({id:'6738'}).includes('RAW010050'))
 assert(!G.has('RAW010050'))
 assert.equal(shortGodNames(S.get('7255')),'大物主神・崇徳天皇')
 console.log('Main shrine deities and quarantine passed')
+assert(shrine({id:'6738'}).includes('底津少童命'))
+assert(shrine({id:'6738'}).includes('底筒男命'))
+for(const [n,g,id] of seaShrines)if(id)assert(G.get(id).key.includes(norm(g)))
+assert(!precincts.get('1289').includes('11000041'))
+assert.equal(precincts.get('1289').length,11)
+for(const [id,children] of precincts)for(const child of children){
+ const entry=dbEdition.changes.find(x=>x.id===child&&x.boundary)
+ if(!entry)continue
+ const [x,y]=entry.boundary.testPoint
+ assert(inArea(await areas(S.get(id)),x,y),'親社の区域外 '+id+' '+child)
+}
+console.log('Search tests',dbEdition.required.length,'precincts',precincts.size)
+const peak=S.get('11000009')
+assert(peak.gods.includes(G.get('KAMI00009')))
+assert(peak.direct.includes(wealth21))
+assert(scopeMatch(G.get('KAMI00009'),peak,{mid:[wealth21],area:'富士吉田市'}))
+for(const [id,children] of precincts){
+ const h=shrine({id})
+ for(const i of children)assert(h.includes('data-companion="'+i+'"'))
+}
+assert(shrine({id:'11000032'}).includes('三笠神'))
+assert(profile({id:'KC018'}).includes('三笠神'))
+console.log('Grouped recording controls, shrine-specific blessing and deity profile passed')
