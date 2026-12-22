@@ -15,7 +15,7 @@ function applyCatalogChanges(){
   if(address){s.a=address;s.address+='|'+norm(address)}
   if(boundary){
    const code='v'+id
-   areaLinks21[id]=code;areaShapes21[code]=boundary.polygons
+   areaLinks21[id]=code;areaShapes21[code]=[boundary,...(boundary.otherAreas||[])].flatMap(a=>a.polygons)
    delete streetKeys[id];delete possible12[id];delete incomplete[id]
    if(address){delete newLocations[id];delete labels12[id]}
   }

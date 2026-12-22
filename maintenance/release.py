@@ -20,12 +20,12 @@ def validate(d):
   if row.get('create'):require(all(row.get(x) for x in ['pref','name','address','boundary']),'new site incomplete')
   if 'address' in row:require(row.get('boundary'),'address without boundary')
   if 'boundary' in row:
-   b=row['boundary']
-   require(re.fullmatch('[0-9]{9,11}',b['code']) and b['town'].strip() and b['polygons'] and b['source'].startswith('https://'),'town required')
-   for p in b['polygons']:
-    require(p,'polygon missing')
-    for ring in p:require(len(ring)>=4 and ring[0]==ring[-1] and all(120<x<156 and 20<y<47 for x,y in ring),'bad ring')
-   require(len(b['testPoint'])==2,'independent test point')
+   for b in [row['boundary'],*row['boundary'].get('otherAreas',[])]:
+    require(re.fullmatch('[0-9]{9,11}',b['code']) and b['town'].strip() and b['polygons'] and b['source'].startswith('https://'),'town required')
+    for p in b['polygons']:
+     require(p,'polygon missing')
+     for ring in p:require(len(ring)>=4 and ring[0]==ring[-1] and all(120<x<156 and 20<y<47 for x,y in ring),'bad ring')
+    require(len(b['testPoint'])==2,'independent test point')
  for area,name,ids in d['required']:require(area and name and ids,'empty benchmark')
 def check(old,now):
  gone=old.keys()-now.keys()

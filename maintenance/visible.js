@@ -36,3 +36,11 @@ state={page:'trip'}
 const trip=shrines(state)
 assert(trip.includes('data-id="691"')&&!trip.includes('data-id="'+hidden+'"'))
 console.log('Nearby and itinerary passed')
+assert.equal(new Set(historic['官国幣社']).size,204)
+for(const id of historic['官国幣社'])assert(S.has(id),id)
+assert(localInfo['4504'].includes(wealth21))
+assert(!G.get('KAMI00037').tags.includes(wealth21))
+state={page:'results',applied:{mid:[wealth21],area:'押西洞院町'}}
+assert(results(state).includes('御金神社'))
+assert(maps(S.get('4445')).includes('中宮祈願殿の地図'))
+console.log('All 204 historic sites public, local blessing and maps passed')

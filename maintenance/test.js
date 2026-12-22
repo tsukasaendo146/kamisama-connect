@@ -133,9 +133,14 @@ console.log('ALL PASS',rows.length,ok+street)
 for(const row of dbEdition.changes){
  const s=S.get(row.id)
  if(row.boundary){
-  const [x,y]=row.boundary.testPoint
+  for(const zone of [row.boundary,...(row.boundary.otherAreas||[])]){
+  const [x,y]=zone.testPoint
+  assert(inArea(zone.polygons,x,y),s.id)
+  const near=nearbyCandidates(data,y,x);await verifyCurrentArea(near,y,x,5)
+  assert(near.results.get(s.id)?.here,'near '+s.id)
   assert(inArea(await areas(s),x,y),'根拠地点が区域外 '+s.id)
-  assert(s.a.includes(row.boundary.town),'町字の不一致 '+s.id)
+  assert(s.a.includes(zone.town),'町字の不一致 '+s.id)
+  }
  }
  for(const g of row.gods||[])assert(s.eligible.some(x=>x.id===g.god))
 }
