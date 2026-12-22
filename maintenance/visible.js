@@ -44,3 +44,13 @@ state={page:'results',applied:{mid:[wealth21],area:'押西洞院町'}}
 assert(results(state).includes('御金神社'))
 assert(maps(S.get('4445')).includes('中宮祈願殿の地図'))
 console.log('All 204 historic sites public, local blessing and maps passed')
+for(const id of ['6738','7255']){
+ const s=S.get(id)
+ assert(mainShrineGods[id].names.every(([key])=>s.gods.includes(G.get(key))))
+ assert(shrine({id}).includes(mainShrineGods[id].title))
+}
+assert.equal(shortGodNames(S.get('6738')),'市杵島姫命・田心姫命・湍津姫命')
+assert(!shrine({id:'6738'}).includes('RAW010050'))
+assert(!G.has('RAW010050'))
+assert.equal(shortGodNames(S.get('7255')),'大物主神・崇徳天皇')
+console.log('Main shrine deities and quarantine passed')

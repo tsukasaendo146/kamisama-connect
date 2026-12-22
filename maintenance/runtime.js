@@ -43,6 +43,32 @@ function selectPublicSites(){
  for(const [a,b] of ranges)for(let i=a;i<=b;i++)allowed.add(String(i))
  for(const id of S.keys())if(!allowed.has(id))S.delete(id)
  if(S.size!==allowed.size||!S.size)throw Error('公開台帳の不一致')
+ // Historical visits and the private register retain the unresolved source fragment.
+ const site=S.get('6738'),fragment='RAW010050'
+ if(site){
+  site.gods=site.gods.filter(g=>g.id!==fragment)
+  site.eligible=site.eligible.filter(g=>g.id!==fragment)
+  const g=G.get(fragment)
+  if(g){g.sites=g.sites.filter(s=>s!==site);if(!g.sites.length)G.delete(fragment)}
+ }
  for(const g of G.values())g.sites=g.sites.filter(s=>S.has(s.id))
  for(const [id,children] of precincts)precincts.set(id,children.filter(k=>S.has(k)))
+}
+
+// 本社の祭神は神社の案内に従う。異名は既存の神名IDで結ぶ。
+const mainShrineGods={
+ '6738':{title:'本社の祭神',source:'https://www.itsukushimajinja.jp/jp/admission.html',names:[['KAMI00013','市杵島姫命'],['KAMI00038','田心姫命'],['KAMI00039','湍津姫命']]},
+ '7255':{title:'御本宮の祭神',source:'https://www.konpira.or.jp/articles_2024/20241027_head-shrine/article.html',names:[['KAMI00023','大物主神'],['KAMI00049','崇徳天皇']]}
+}
+function shortGodNames(s){
+ const main=mainShrineGods[s.id]
+ return main?main.names.map(x=>x[1]).join('・'):s.gods.map(g=>g.n).join('・')
+}
+function displayGods(s){
+ const main=mainShrineGods[s.id]
+ if(!main)return section('祀られている神さま',join(s.gods,g=>localRow(s,g)))
+ const ids=new Set(main.names.map(x=>x[0]))
+ const more=s.gods.filter(g=>!ids.has(g.id))
+ return section(main.title,join(main.names,([id,name])=>localRow({id:s.id,original:{[id]:[name]}},G.get(id))))+
+ (more.length?'<details><summary>ほかに登録されている神さま（'+more.length+'柱）</summary>'+join(more,g=>localRow(s,g))+'</details>':'')
 }
